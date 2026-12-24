@@ -21,10 +21,17 @@ object SaveCodec {
     /** Шаги переноса: ключ = старый номер формата. Поля с новыми значениями по умолчанию ProtoBuf дополняет сам. */
     private val steps: Map<Int, (World) -> Unit> = emptyMap()
 
-    fun encode(w: World, version: Int = VERSION): ByteArray {
+    /** Снимок мира в байты. Делается в потоке симуляции, а сжимать и писать на диск можно уже в другом. */
+    fun raw(w: World): ByteArray = proto.encodeToByteArray(World.serializer(), w)
+
+    fun unraw(b: ByteArray): World = proto.decodeFromByteArray(World.serializer(), b)
+
+    fun encode(w: World, version: Int = VERSION): ByteArray = pack(raw(w), version)
+
+    fun pack(raw: ByteArray, version: Int = VERSION): ByteArray {
         val out = ByteArrayOutputStream(1 shl 20)
         DataOutputStream(out).apply { writeInt(MAGIC); writeInt(version); flush() }
-        object : GZIPOutputStream(out, 1 shl 16) { init { def.setLevel(Deflater.BEST_SPEED) } }.use { it.write(proto.encodeToByteArray(World.serializer(), w)) }
+        object : GZIPOutputStream(out, 1 shl 16) { init { def.setLevel(Deflater.BEST_SPEED) } }.use { it.write(raw) }
         return out.toByteArray()
     }
 

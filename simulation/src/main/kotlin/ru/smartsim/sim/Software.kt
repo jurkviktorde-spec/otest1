@@ -21,6 +21,16 @@ object Software {
         return fam.indexOf(v.major) - fam.indexOf(born) <= years
     }
 
+    /** Новинки для крупной версии: название и модуль, который за них отвечает. */
+    val novelties = listOf(
+        "Живые обои от времени суток" to "launcher", "Папки, которые раскладываются сами" to "launcher", "Новая шторка с крупными кнопками" to "notif", "Сводка дня на экране блокировки" to "lock", "Часы в твоём стиле" to "lock",
+        "Перевод звонка на лету" to "translate", "Удаление лишнего с фото" to "ai", "Краткий пересказ переписки" to "ai", "Помощник без интернета" to "assistant", "Два приложения рядом" to "perf", "Игровая панель" to "perf", "Умный заряд к будильнику" to "batprotect",
+        "Глубокий сон приложений" to "powersave", "Плавные жесты" to "refresh", "Фото прямо из видео" to "camera", "Ночное видео" to "night", "Быстрая передача файлов" to "wifi", "Детский режим" to "security", "Сейф для фото" to "security", "Карта скидок в кошельке" to "wallet",
+        "Поиск по всему телефону" to "settings", "Крупный простой режим" to "launcher", "Диктофон с расшифровкой" to "recorder", "Здоровье сна" to "health", "Аварийный режим через спутник" to "sos", "Поиск выключенного телефона" to "finddev",
+    )
+    /** Чего ещё не было у бренда; когда всё показано, список идёт по второму кругу. */
+    fun fresh(w: World, brand: Int): List<Pair<String, String>> { val used = w.vers.filter { it.brand == brand }.flatMap { it.items }.toSet(); return novelties.filter { it.first !in used }.ifEmpty { novelties.map { "${it.first} 2" to it.second } } }
+
     // ---------- цели ----------
     fun share(e: Engine, m: Model, t: Target, c: Int): Double {
         if (t.model >= 0 && t.model != m.id || t.brand >= 0 && t.brand != m.brand || t.country >= 0 && t.country != c) return 0.0

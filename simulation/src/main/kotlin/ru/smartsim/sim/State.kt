@@ -155,7 +155,7 @@ data class UpdateDraft(
 )
 
 @Serializable
-class Ready(val id: Int, val brand: Int, val draft: Draft, val t: Long, val qa: DoubleArray, val combo: String = "")
+class Ready(val id: Int, val brand: Int, val draft: Draft, val t: Long, val qa: DoubleArray, val combo: String = "", /** Назначенная дата старта продаж, 0 = ещё не показан. */ var at: Long = 0)
 
 @Serializable
 data class Review(

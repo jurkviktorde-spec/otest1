@@ -349,6 +349,21 @@ class SimTests {
         Game.takeBrand(e, 1); e.advance(e.w.t + DAY); Game.takeBrand(e, b.id); assertTrue(e.w.models[m.id].byPlayer); T.check(e)
     }
 
+    @Test fun `версии выходят семьёй и делят покупателей`() {
+        fun sold(v: List<String>): Pair<Long, List<Model>> { val e = T.samsung(21); val d = T.draft(e, "Семья 1", 4, 549.0).copy(variants = v); val m = T.launch(e, d); e.advance(e.w.t + 20 * DAY); T.check(e); val l = e.w.models.filter { it.byPlayer }; assertEquals(m.release, l.last().release); return l.sumOf { Stats.soldTotal(e, it) } to l }
+        val (one, _) = sold(emptyList()); val (many, l) = sold(listOf("Lite", "Pro", "Память"))
+        println("одна модель ${Fmt.short(one)}, семья ${Fmt.short(many)}: " + l.joinToString { "${it.name} ${it.price.toInt()}$ пресса ${it.press}" })
+        assertEquals(4, l.size); assertTrue(many > one); assertTrue("семья не умножает продажи вчетверо", many < one * 2.6)
+        assertTrue(l[1].price < l[0].price && l[2].price > l[0].price); assertEquals(l[0].spec.storage * 2, l[3].spec.storage)
+    }
+
+    @Test fun `старт продаж можно назначить на дату`() {
+        val e = T.samsung(22); val d = T.draft(e, "Позже 1", 0, 399.0); val j = Studio.start(e, e.w.player, d); e.advance(j.end + 1)
+        val n = e.w.models.size; val r = e.w.ready.last(); assertTrue(Studio.announce(e, r, Studio.features(e, r.draft).take(3).map { it.first }, 2, 7) == null)
+        e.advance(e.w.t + 6 * DAY); assertTrue(e.w.models.drop(n).none { it.name == "Позже 1" })
+        val back = Engine(SaveCodec.decode(SaveCodec.encode(e.w))); back.advance(back.w.t + 2 * DAY); val m = back.w.models.first { it.name == "Позже 1" }; assertTrue(m.preorders > 0 && m.onSale); assertTrue(back.w.ready.isEmpty()); T.check(back)
+    }
+
     @Test fun `деньги ничего не запрещают`() {
         val e = Engine.create(14); val b = Game.createBrand(e, "Транжира", 1, "US")
         val m = T.launch(e, T.draft(e, "Дар", 6, 29.0, 5_000_000)); assertTrue(m.onSale)

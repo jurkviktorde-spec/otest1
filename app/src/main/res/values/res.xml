@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Смартфоны</string>
+    <color name="icon_bg">#1D4B43</color>
+    <color name="bg">#EFF2F2</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

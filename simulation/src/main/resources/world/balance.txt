@@ -82,3 +82,4 @@ aiPriceCutMonthly = 0.012
 aiBugChance = 0.16
 aiPatchDays = 34
 playerDefaultStockDays = 45
+familySplit = 0.9          # насколько версии одной модели делят покупателей (0 нет, 1 полностью)

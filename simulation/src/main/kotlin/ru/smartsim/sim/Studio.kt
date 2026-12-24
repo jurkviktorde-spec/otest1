@@ -184,7 +184,51 @@ object Studio {
         return (46 + v.sumOf { it.coerceIn(-12.0, 18.0) } * 0.85 / max(1.0, v.size / 3.5) + (if (fit) 9 else -4) + (if (v.size in 3..4) 4 else 0) + ((e.me?.rep ?: 60.0) - 60) * 0.3).toInt().coerceIn(8, 99)
     }
 
+    /** Версии на основе одной модели: название → что меняется. */
+    val versions = listOf("Lite", "Plus", "Pro", "Ultra", "Память")
+    val versionNotes = listOf("Проще чип и камера, цена ниже", "Больше экран и батарея", "Лучше камера и зум", "Всё самое лучшее", "Вдвое больше места")
+    val versionPrice = listOf(0.70, 1.15, 1.30, 1.65, 1.13)
+
+    /** Собрать версию: удачные детали базовой модели остаются, меняется только обещанное. */
+    fun version(w: World, d: Draft, name: String): Draft {
+        val k = versions.indexOf(name); val s = d.spec
+        fun up(l: List<String>, cur: String, n: Int = 1) = l[min(l.lastIndex, max(0, l.indexOf(cur)) + n)]
+        val chips = Catalog.chips.filter { it.date <= w.t && it.date > w.t - 1500 * DAY && it.maker !in setOf("Apple", "HiSilicon", "Google", "Samsung", "Xiaomi") }.sortedBy { it.antutu }
+        val x = when (k) {
+            0 -> { val c = chips.lastOrNull { it.antutu < s.chipInfo.antutu * 0.68 } ?: chips.firstOrNull() ?: s.chipInfo; s.copy(chip = c.id, teleMp = 0, tele2X = 0f, sensor = "s50o", mainMp = 50, mainInv = 2.88f, wireless = 0, watt = min(s.watt, 45), frame = "pl", back = "bpl", modem = if (c.g5) s.modem else "m4g") }
+            1 -> { val z = 1.06f; if (s.form.fold) s.copy(mah = s.mah + 300) else s.copy(diag = s.diag * z, h = s.h * z, w = s.w * z, mah = (s.mah * 1.12f / 100).toInt() * 100) }
+            2 -> nextSensor(nextSensor(s)).copy(teleMp = max(50, s.teleMp), teleX = max(3.2f, s.teleX), storage = max(256, s.storage))
+            3 -> { val c = chips.lastOrNull { it.antutu > s.chipInfo.antutu * 1.1 } ?: s.chipInfo; nextSensor(nextSensor(nextSensor(s))).copy(chip = c.id, uwMp = 50, teleMp = max(50, s.teleMp), teleX = 3.5f, tele2X = if (s.form.fold) 0f else 6f, display = up(listOf("lcdb", "lcdg", "oledr", "oledf", "oledb", "oleds", "oledm"), s.display, 2), ram = max(12, s.ram), storage = max(512, s.storage), frame = "ti", cool = "vcl") }
+            else -> s.copy(storage = min(2048, s.storage * 2), ram = if (s.ram < 16) s.ram + 4 else s.ram)
+        }
+        val y = x.copy(nits = if (x.display != s.display) x.comp(x.display).a.toInt() else x.nits)
+        val nm = if (k == 4) "${d.name} ${y.storage} ГБ" else "${d.name} $name"
+        return d.copy(name = nm, spec = Evaluator.autofix(y), price = Evaluator.nice(d.price * versionPrice[max(0, k)]), run = max(20_000, d.run / 3), variants = emptyList())
+    }
+
+    /** Показать телефон миру сейчас или назначить старт продаж на дату. */
+    fun announce(e: Engine, r: Ready, highlights: List<String>, tone: Int, days: Int): Model? {
+        val w = e.w
+        if (days <= 0) return launch(e, r, highlights, tone)
+        w.ready.remove(r)
+        val n = Ready(r.id, r.brand, r.draft.copy(highlights = highlights, tone = tone), r.t, r.qa, r.combo, w.t + days * DAY)
+        w.ready += n; e.schedule(n.at, "launch", n.id); e.rev++
+        News0.add(e, "announce", r.brand, vars = mapOf("n" to r.draft.name, "x" to "${Season.date(n.at).dayOfMonth} ${Fmt.months[Season.date(n.at).monthValue - 1]}"))
+        return null
+    }
+
     fun launch(e: Engine, r: Ready, highlights: List<String>, tone: Int): Model {
+        val m = launchOne(e, r, highlights, tone)
+        // Версии делят между собой внимание покупателя, поэтому каждая чуть слабее одиночной модели
+        val family = r.draft.variants.filter { it in versions }.distinct()
+        if (family.isNotEmpty()) {
+            val all = listOf(m) + family.map { v -> launchOne(e, Ready(e.id(), r.brand, version(e.w, r.draft, v).copy(base = m.id, line = m.line), r.t, r.qa), highlights.filter { h -> h.startsWith("Поддержка") || h.startsWith("Цена") }, tone, false) }
+            e.market { for (x in all) x.bias -= Bal.d("familySplit") * kotlin.math.ln(all.size.toDouble()) }
+        }
+        return m
+    }
+
+    private fun launchOne(e: Engine, r: Ready, highlights: List<String>, tone: Int, main: Boolean = true): Model {
         val w = e.w
         val d = r.draft.copy(highlights = highlights, tone = tone)
         val b = w.brands[r.brand]
@@ -193,7 +237,7 @@ object Studio {
         val m = Model(w.models.size, b.id, d.line.ifBlank { base?.takeIf { it.brand == b.id }?.line ?: "Мои модели" }, d.name, d.spec, w.t, d.price, d.price, 0.0, "sim", real = false, byPlayer = true, qa = r.qa, countries = d.countries, ads = 1.0 + d.ads * 0.9)
         m.fT = w.t; m.highlights = highlights; m.tests = d.tested
         m.bias = Market.biasFor(w, d.price) + channelBonus(d.channels)
-        m.hype = 0.35 + clap / 55.0
+        m.hype = 0.35 + clap / 55.0 + if (r.at > 0) min(0.15, (r.at - r.t) / DAY * 0.006) else 0.0
         m.endSale = w.t + 6000 * DAY
         m.support = w.t + b.support * 365 * DAY + 200 * DAY
         m.verAtSale = Software.latest(w, b.id).id
@@ -223,7 +267,7 @@ object Studio {
         if (m.preorders > 0) preship(e, m)
         for (k in 0..6) e.schedule(w.t + 5000 + k * 2300L, "press", m.id, k)
         for (k in 1..34) e.schedule(w.t + 45_000 + (k * k * 1100L) + k * 21_000L, "burst", m.id, k)
-        News0.launch(e, m, null)
+        if (main) News0.launch(e, m, null)
         e.schedule(w.t + 26 * HOUR, "news", m.id, 2, "day1")
         e.rev++
         return m

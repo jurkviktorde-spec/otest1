@@ -124,6 +124,7 @@ class Engine(val w: World) {
     private fun handle(e: Ev) {
         when (e.kind) {
             "job" -> Studio.finish(this, e.a)
+            "launch" -> w.ready.firstOrNull { r -> r.id == e.a }?.let { Studio.launch(this, it, it.draft.highlights, it.draft.tone) }
             "press" -> Press.score(this, e.a, e.b)
             "ospress" -> Press.osScore(this, e.a, e.b)
             "burst" -> Press.burst(this, e.a, e.b)
