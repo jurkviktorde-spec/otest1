@@ -1,0 +1,16 @@
+# бренд|версия Android/iOS/HarmonyOS -> название оболочки
+samsung|9=One UI 1,10=One UI 2,11=One UI 3,12=One UI 4,13=One UI 5,14=One UI 6,15=One UI 7,16=One UI 8,17=One UI 9
+xiaomi|9=MIUI 11,10=MIUI 12,11=MIUI 12.5,12=MIUI 13,13=MIUI 14,14=HyperOS 1,15=HyperOS 2,16=HyperOS 3,17=HyperOS 4
+oppo|9=ColorOS 6,10=ColorOS 7,11=ColorOS 11,12=ColorOS 12,13=ColorOS 13,14=ColorOS 14,15=ColorOS 15,16=ColorOS 16,17=ColorOS 17
+oneplus|9=OxygenOS 9,10=OxygenOS 10,11=OxygenOS 11,12=OxygenOS 12,13=OxygenOS 13,14=OxygenOS 14,15=OxygenOS 15,16=OxygenOS 16,17=OxygenOS 17
+realme|9=ColorOS 6,10=realme UI 1,11=realme UI 2,12=realme UI 3,13=realme UI 4,14=realme UI 5,15=realme UI 6,16=realme UI 7,17=realme UI 8
+vivo|9=Funtouch OS 9,10=Funtouch OS 10,11=Funtouch OS 11,12=Funtouch OS 12,13=Funtouch OS 13,14=Funtouch OS 14,15=Funtouch OS 15,16=OriginOS 6,17=OriginOS 7
+honor|9=Magic UI 2,10=Magic UI 3,11=Magic UI 5,12=MagicOS 6,13=MagicOS 7,14=MagicOS 8,15=MagicOS 9,16=MagicOS 10,17=MagicOS 11
+tecno|9=HiOS 5,10=HiOS 6,11=HiOS 7,12=HiOS 8,13=HiOS 13,14=HiOS 14,15=HiOS 15,16=HiOS 16,17=HiOS 17
+infinix|9=XOS 5,10=XOS 6,11=XOS 7,12=XOS 10,13=XOS 13,14=XOS 14,15=XOS 15,16=XOS 16,17=XOS 17
+itel|9=itel OS 6,10=itel OS 7,11=itel OS 7.6,12=itel OS 8,13=itel OS 13,14=itel OS 14,15=itel OS 15,16=itel OS 16,17=itel OS 17
+motorola|13=My UX 13,14=Hello UX 14,15=Hello UX 15,16=Hello UX 16,17=Hello UX 17
+nothing|12=Nothing OS 1,13=Nothing OS 2,14=Nothing OS 2.5,15=Nothing OS 3,16=Nothing OS 4,17=Nothing OS 5.0
+google|9=Pixel UI 9,10=Pixel UI 10,11=Pixel UI 11,12=Pixel UI 12,13=Pixel UI 13,14=Pixel UI 14,15=Pixel UI 15,16=Pixel UI 16,17=Pixel UI 17
+apple|15=iOS 15,16=iOS 16,17=iOS 17,18=iOS 18,26=iOS 26,27=iOS 27
+huawei|3=HarmonyOS 3,4=HarmonyOS 4,5=HarmonyOS 5,6=HarmonyOS 6,7=HarmonyOS 7

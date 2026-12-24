@@ -1,0 +1,31 @@
+# id|название|группа|страна|основан (телефоны)|цвет|поставки III кв. 2026, млн|III кв. 2025|активных, млн|средняя цена $|система|оболочка|версия|крупных обновлений, лет|репутация 0-100|лояльность 0-100|сильная сторона|статус|свои чипы|линзы бренда/стиль|фабрики
+samsung|Samsung|Samsung|KR|2009|2B5BD7|57.8|61.4|1443|330|android|One UI|9|7|76|72|экраны и поддержка|active|Exynos|steady|Samsung Vietnam,Samsung Noida,Samsung Gumi
+apple|Apple|Apple|US|2007|5B6470|57.4|59.7|1850|930|ios|iOS|27|6|85|90|экосистема и видео|active|Apple A|premium|Foxconn,Luxshare,Tata Electronics
+xiaomi|Xiaomi|Xiaomi|CN|2011|FF6900|30.7|43.4|888|170|android|HyperOS|4|5|68|56|цена и зарядка|active|XRING|value|Xiaomi Beijing,BYD Electronic,Foxconn
+oppo|OPPO|OPPO|CN|2011|0F8A5F|14.6|22.3|592|260|android|ColorOS|17|5|66|54|портреты и зарядка|active|-|camera|OPPO Dongguan,OPPO Noida
+realme|realme|OPPO|CN|2018|F2B705|7.6|13.0|185|160|android|realme UI|7|3|62|45|мощность за деньги|active|-|value|OPPO Dongguan,OPPO Noida
+oneplus|OnePlus|OPPO|CN|2014|EB0029|2.8|3.8|62|420|android|OxygenOS|16|4|72|60|скорость|active|-|value|OPPO Dongguan,OPPO Noida
+vivo|vivo|vivo|CN|2011|415FFF|19.2|27.9|518|250|android|OriginOS|7|5|68|55|камеры Zeiss|active|-|camera|vivo Dongguan,vivo Greater Noida
+honor|Honor|Honor|CN|2013|1F6FEB|14.0|18.9|225|270|android|MagicOS|11|7|67|52|батарея и ИИ|active|-|battery|Honor Shenzhen,BYD Electronic
+huawei|Huawei|Huawei|CN|2009|CF0A2C|10.2|10.6|260|520|harmony|HarmonyOS|7|5|74|74|складные и связь|active|Kirin|premium|Huawei Songshan,BYD Electronic
+tecno|Tecno|Transsion|HK|2006|0A84C6|8.8|12.7|110|110|android|HiOS|17|2|54|40|цена в Африке|active|-|budget|Transsion Shenzhen,Transsion Addis Ababa
+infinix|Infinix|Transsion|HK|2013|19A15F|6.9|9.6|75|125|android|XOS|17|2|54|38|экраны за малые деньги|active|-|budget|Transsion Shenzhen,Transsion Noida
+itel|itel|Transsion|HK|2014|D7263D|4.8|6.9|80|75|android|itel OS|16|1|46|34|самая низкая цена|active|-|budget|Transsion Shenzhen,Transsion Addis Ababa
+motorola|Motorola|Lenovo|US|2009|5C2D91|12.6|16.1|190|210|android|Hello UX|17|3|64|48|чистый Android|active|-|value|Motorola Wuhan,Dixon Noida,Flex Jaguariúna
+google|Google|Google|US|2016|3C78D8|3.1|3.4|62|640|android|Pixel UI|17|7|78|66|фото и ИИ|active|Tensor|camera|Foxconn,Pixel Hai Phong
+nothing|Nothing|Nothing|GB|2021|D71921|0.9|1.2|8|290|android|Nothing OS|5.0|3|70|52|дизайн|active|-|design|BYD Electronic,Optiemus Noida
+hmd|HMD / Nokia|HMD|FI|2016|124191|1.1|1.9|60|120|android|HMD UI|16|2|55|40|прочность|active|-|budget|Dixon Noida,Foxconn
+sony|Sony|Sony|JP|2008|3A3A3C|0.4|0.5|22|760|android|Xperia UI|16|4|70|64|камера и звук|active|-|premium|Sony Bangkok
+asus|ASUS|ASUS|TW|2014|00539B|0|0.2|14|780|android|Zen UI|15|2|66|52|игры|exited|-|gaming|Foxconn
+zte|ZTE|ZTE|CN|2010|0072BC|1.9|2.6|45|190|android|MyOS|16|1|55|38|игровые RedMagic|active|-|gaming|ZTE Shenzhen
+sharp|Sharp|Sharp|JP|2010|E60012|0.35|0.4|14|330|android|AQUOS UI|16|3|62|56|экраны|active|-|steady|Foxconn
+fairphone|Fairphone|Fairphone|NL|2013|44A08D|0.04|0.04|0.6|600|android|Fairphone OS|16|7|74|70|ремонт дома|active|-|repair|Arima Suzhou
+meizu|Meizu|Geely|CN|2009|00A6E0|0|0.1|8|420|android|Flyme|12|1|56|48|дизайн|exited|-|design|BYD Electronic
+tcl|TCL|TCL|CN|2009|E4002B|0.6|0.9|28|130|android|TCL UI|15|1|50|32|матовые экраны|active|-|budget|TCL Huizhou
+lava|Lava|Lava|IN|2009|E4572E|0.7|0.8|12|110|android|Чистый Android|16|2|52|36|сделано в Индии|active|-|budget|Lava Noida
+micromax|Micromax|Micromax|IN|2010|F26522|0|0|7|90|android|Чистый Android|12|1|44|28|низкая цена|exited|-|budget|Bhagwati Rudrapur
+ulefone|Ulefone|Ulefone|CN|2014|F39C12|0.12|0.13|3|230|android|Ulefone OS|15|1|50|36|защищённые|active|-|rugged|Ulefone Shenzhen
+doogee|Doogee|Doogee|CN|2013|C0392B|0.15|0.17|4|210|android|Doogee OS|15|1|48|32|защищённые|active|-|rugged|Doogee Shenzhen
+blackview|Blackview|Blackview|CN|2013|D35400|0.18|0.2|4.5|200|android|Doke OS|4|1|48|33|защищённые|active|-|rugged|Blackview Shenzhen
+oukitel|Oukitel|Oukitel|CN|2015|16A085|0.12|0.14|3|220|android|OUKITEL OS|15|1|48|33|огромная батарея|active|-|rugged|Oukitel Shenzhen
+other|Другие марки|Другие|CN|2008|8A8F98|1.04|8.32|626.9|120|android|Android|13|0|45|20|местные марки|active|-|budget|BYD Electronic

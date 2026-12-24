@@ -1,0 +1,59 @@
+# код|название|регион|широта|долгота|часовой пояс|население, млн|активных смартфонов, млн|продажи в год, млн|ВВП на душу, тыс $|налог %|средняя t °C|особенности|доли продаж по брендам, %
+CN|Китай|Азия|35|104|Asia/Shanghai|1405|1240|255|13.8|13|14|nogms|ap18 hu17 vi16 xi15 op12 ho14 re2.5 on2 zt1.2 sa0.8 mo1 ot0.5
+IN|Индия|Азия|22|79|Asia/Kolkata|1460|790|138|2.9|18|25|diwali|vi20 sa14 op13 xi12 re9 ap10 mo8.5 on2.4 te2 in2 it2 no1.8 la1 hm.8 go.7 ho.3
+US|США|Америка|39|-98|America/Chicago|345|320|118|86|8|13|carrier,nohuawei|ap54 sa24 mo12 go5 tc1.4 on1 no.4 hm.4 zt.3
+ID|Индонезия|Азия|-2|118|Asia/Jakarta|285|225|34|5.2|11|27|ramadan|sa17 xi16 op18 vi15 in9 te9 re8 ap4 it3 ho1 hu.3
+BR|Бразилия|Латинская Америка|-10|-52|America/Sao_Paulo|213|185|37|10.6|30|25||sa39 mo23 xi16 ap10 re4 in2 te1 op1.5 ho.7
+RU|Россия|Европа|60|95|Europe/Moscow|144|135|25|14.5|20|2|sanction|xi22 te11 sa11 ap11 re10 ho11 hu5 in6 vi4 op2 it2 on.8 zt1 bl.4 do.3 ul.3 ok.3 hm.5
+JP|Япония|Азия|36|138|Asia/Tokyo|123|118|31|34|10|15|carrier|ap50 go9 sh9 sa8 xi6 so5 op3 mo3 fc0 no.6 hu.2 zt.5
+DE|Германия|Европа|51|10|Europe/Berlin|84|74|21|56|19|10|eu|sa35 ap34 xi13 go4.5 mo4 ho2 re.8 no1 on1 so.6 fa.25 op1 hm.8 vi.4 bl.1
+GB|Великобритания|Европа|54|-2|Europe/London|69|64|18|53|20|10|carrier|ap49 sa29 go6 mo5 xi4 ho3 no1 on.8 hm.8 op.4 so.4 fa.06
+FR|Франция|Европа|46|2|Europe/Paris|68|58|15|46|20|12|eu|sa33 ap31 xi15 ho5 mo3 go3 op1.6 re1 zt.5 no.6 so.4 fa.1 tc1 hm.7
+IT|Италия|Европа|42.8|12.5|Europe/Rome|59|52|13|40|22|14|eu|sa32 xi20 ap25 mo7 ho4 op3 re2 go1.2 vi.6 zt1 tc.6 hm.4
+ES|Испания|Европа|40|-3.5|Europe/Madrid|49|43|11.5|36|21|15|eu|xi25 sa30 ap23 mo6 ho4 op2.5 re2 vi1 go1.5 zt.8 on.4
+MX|Мексика|Латинская Америка|23.5|-102|America/Mexico_City|131|105|30|13.7|16|21||sa24 mo20 xi17 ap11 op9 ho9 zt4 vi1.5 re1.6 hu1 in1 te.8 tc.7
+PK|Пакистан|Азия|30|70|Asia/Karachi|255|110|15|1.6|25|24|ramadan|in18 te17 vi13 xi13 sa12 re6 op6 it8 ap2.5 ho1 mo.6
+BD|Бангладеш|Азия|24|90|Asia/Dhaka|175|90|9|2.7|25|26|ramadan|xi18 vi14 sa14 re10 op8 te10 in9 it7 ap2 ot4
+NG|Нигерия|Африка|9.5|8|Africa/Lagos|235|75|11|1|8|27|ramadan|te28 in22 it17 xi8 sa9 ap4 op2 re1.5 ot3
+VN|Вьетнам|Азия|16|107.5|Asia/Ho_Chi_Minh|101|78|14|4.8|10|25|lunar|sa25 op17 ap21 xi14 vi8 re4 ho3 te1.5 in1
+PH|Филиппины|Азия|13|122|Asia/Manila|116|80|17|4.1|12|27||te17 in16 xi13 vi11 re10 op10 sa12 it4 ap5 ho2.5 hu.6
+TR|Турция|Европа|39|35|Europe/Istanbul|86|70|11|16|50|13|ramadan|sa30 xi20 ap18 te7 op5 re6 in4 ho3 vi3 hu1.4
+EG|Египет|Африка|27|30|Africa/Cairo|118|75|12|3.3|24|23|ramadan|sa22 xi16 op14 re10 in9 vi8 te7 ap5 ho3 it2 no.3
+IR|Иран|Ближний Восток|32|54|Asia/Tehran|91|72|10|4.6|20|18|sanction,ramadan|sa40 xi33 ap8 ho4 hm2 te3 in2 re3 hu1 do.2
+TH|Таиланд|Азия|15.5|101|Asia/Bangkok|72|68|13.5|7.8|7|28||op17 sa17 vi15 xi14 ap15 re7 in4 te4 ho3 hu.5
+KR|Южная Корея|Азия|36.3|128|Asia/Seoul|52|52|13.5|37|10|13|carrier,lunar|sa73 ap25 xi.8 go0 no.3 mo.6
+SA|Саудовская Аравия|Ближний Восток|24|45|Asia/Riyadh|35|37|8|33|15|27|ramadan|ap36 sa24 xi9 ho10 te4 in3 hu3 op2 re2 no.7 go.3
+AE|ОАЭ|Ближний Восток|24|54.3|Asia/Dubai|11|13|3.4|50|5|29|ramadan|ap33 sa26 xi10 ho12 te4 in3 op2 hu2.6 no1.5 on1 go1
+ZA|ЮАР|Африка|-30|24|Africa/Johannesburg|64|52|11|6.3|15|18||sa42 ap14 xi10 hu5 ho8 te6 it4 op4 vi4 hm2 mo.8
+PL|Польша|Европа|52|19|Europe/Warsaw|37|32|8.4|27|23|9|eu|sa32 xi25 ap16 mo11 ho5 re3 op1.6 go1 te1 hu.6 in.6 vi.7
+UA|Украина|Европа|49|32|Europe/Kyiv|38|29|4.6|5.5|20|9||xi30 sa26 ap18 mo9 te3.5 re4 in2 op1.6 go1 no.5 ul.15 bl.2 ok.15 do.1
+KZ|Казахстан|Азия|48|67|Asia/Almaty|20.6|18|3.9|14|12|6||sa29 xi23 ap23 te4 re4 ho5 op3 in3 vi3 hu1
+AR|Аргентина|Латинская Америка|-36|-65|America/Argentina/Buenos_Aires|46|40|9|14|40|15||sa42 mo36 xi9 ap4 tc3 zt1.5
+CO|Колумбия|Латинская Америка|4|-73|America/Bogota|53|42|10|8|19|24||xi21 sa22 mo17 ho10 op8 ap8 te4 in3 vi3 re1.6 zt1.4 hu.6
+PE|Перу|Латинская Америка|-10|-75.5|America/Lima|34|28|7.5|8.7|18|20||xi21 sa24 mo15 ho14 ap7 zt5 op3 vi3 hu.8 te1
+CL|Чили|Латинская Америка|-33|-71|America/Santiago|19.8|19|5.6|17|19|11||sa28 mo17 xi18 ap21 ho7 op3 vi3 zt1 hu.9
+CA|Канада|Америка|57|-106|America/Toronto|41|36|10.5|54|12|2|carrier|ap57 sa27 go6 mo5 tc1 no.4 xi.3
+AU|Австралия|Океания|-25|134|Australia/Sydney|27|26|7.6|65|10|21||ap54 sa26 go6 op4 mo4 no.6 hm.6 xi1 vi.4
+MY|Малайзия|Азия|4|109.5|Asia/Kuala_Lumpur|35|33|8|13|10|27|ramadan|xi16 vi14 op12 sa15 ap15 ho11 re7 te3 in4 hu1.6 no.5
+NL|Нидерланды|Европа|52.2|5.3|Europe/Amsterdam|18|17|4.6|68|21|10|eu|ap40 sa37 xi6 go5 mo4 op1.6 ho1.4 no1.3 on1 fa.4
+SE|Швеция|Европа|62|15|Europe/Stockholm|10.6|10|2.7|58|25|3|eu|ap54 sa30 go4 xi2.6 mo4 on1.4 no.7 so.4 ho.7
+RO|Румыния|Европа|45.9|25|Europe/Bucharest|19|16|3.6|20|21|11|eu|sa38 xi13 ap22 ho11 mo7 hu1 op2 zt1 te.8
+CZ|Чехия|Европа|49.8|15.5|Europe/Prague|10.9|10|2.8|32|21|8|eu|sa30 xi24 ap23 mo7 ho6 re2 go2 vi1.5 no.6 do.1
+PT|Португалия|Европа|39.5|-8|Europe/Lisbon|10.7|9.5|2.5|29|23|16|eu|sa33 xi18 ap26 ho5 op4 mo3 re2 tc1 zt1.6
+GR|Греция|Европа|39.3|22|Europe/Athens|10.4|8.8|2.1|25|24|16|eu|xi30 sa31 ap22 re3 mo5 ho2 go.6
+BE|Бельгия|Европа|50.6|4.6|Europe/Brussels|11.8|10.5|2.7|56|21|10|eu|sa39 ap35 xi7 op3 go3 mo3 ho2 no.6 fa.2
+CH|Швейцария|Европа|46.8|8.2|Europe/Zurich|9|8.8|2.5|104|8|7|eu|ap53 sa28 xi6 go5 mo1.4 no1.3 op1.4 fa.3
+AT|Австрия|Европа|47.5|14.2|Europe/Vienna|9.2|8.4|2.3|58|20|8|eu|sa36 ap34 xi13 go4 mo4 ho2 op.7 no.8 fa.2
+IL|Израиль|Ближний Восток|31.4|35|Asia/Jerusalem|10|9|2.6|57|18|20||ap37 sa33 xi19 go2 on1.4 no1 mo1 re.7
+MA|Марокко|Африка|32|-6.5|Africa/Casablanca|38|30|5|4.2|20|18|ramadan|sa27 xi16 op10 te11 in10 ap9 re4 it4 ho3 vi1.3
+DZ|Алжир|Африка|28|3|Africa/Algiers|47|33|5|5.6|19|23|ramadan|xi21 sa22 re10 op9 in7 te5 ap5 ho2.6 it3 vi2 hu.6
+KE|Кения|Африка|0.5|38|Africa/Nairobi|57|30|4.5|2.2|16|24||te25 in18 sa17 xi11 it12 op5 ap3 vi3 re2 hm1
+ET|Эфиопия|Африка|9|39.5|Africa/Addis_Ababa|135|35|4|1.1|15|22||te44 sa15 it17 in8 ap3 xi5 ot4
+IQ|Ирак|Ближний Восток|33|43.5|Asia/Baghdad|46|32|6.5|5.9|10|23|ramadan|sa24 xi22 ap13 ho7 te7 in7 re6 it2 hu1 op1
+UZ|Узбекистан|Азия|41.5|64.5|Asia/Tashkent|37|25|4.4|3.1|12|13||xi27 sa24 te7 ap11 ho7 re4 vi5 in3 op2 zt1
+XE|Остальная Европа|Европа|47|20|Europe/Belgrade|95|81|21|36|21|10||sa33 ap32 xi17 ho5 mo4 go1.3 hu1 re1.2 on.7 te.8 op.8 no.6 so.1 fa.03
+XA|Остальная Азия|Азия|21|97|Asia/Yangon|330|215|30|6|12|26||sa19 xi16 vi11 op10 re7 ap14 te6 in5 ho4 it2 hu1.4 ot1.6 so.2
+XM|Остальной Ближний Восток|Ближний Восток|33.8|37|Asia/Amman|90|66|12|11|12|22|ramadan|sa28 ap20 xi17 ho6 te7 in7 re3 it2 hu1.6 op1 no.3
+XF|Остальная Африка|Африка|-3|21|Africa/Kinshasa|860|330|46|1.6|17|25||te25 in15 it18 sa16 xi10 ap4 op3 re2 hu1.4 ho2 hm1 ot2
+XL|Остальная Латинская Америка|Латинская Америка|12|-85|America/Guatemala|160|128|27|7|15|25||sa29 xi19 mo15 ho9 ap9 te4 in4 zt2 op2 vi1 re1 hu1 tc1.4
+XO|Остальная Океания|Океания|-41|174|Pacific/Auckland|18|13|3|30|14|13||sa38 ap36 op10 go2 mo4 te1.6 xi1.4 hm.8

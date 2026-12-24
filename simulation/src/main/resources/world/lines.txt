@@ -1,0 +1,91 @@
+# бренд|шаблон имени|следующий номер|шаг|месяц-день продаж|период, мес|модель-основа|что обычно улучшают
+samsung|Galaxy S{n}|27|1|02-26|12|Galaxy S26|chip,cam
+samsung|Galaxy S{n}+|27|1|02-26|12|Galaxy S26+|chip,bat
+samsung|Galaxy S{n} Ultra|27|1|02-26|12|Galaxy S26 Ultra|cam,chip
+samsung|Galaxy S{n} FE|27|1|09-04|12|Galaxy S26 FE|chip,bat
+samsung|Galaxy Z Flip{n}|9|1|08-06|12|Galaxy Z Flip8|bat,chip
+samsung|Galaxy Z Fold{n}|9|1|08-06|12|Galaxy Z Fold8|chip,cam
+samsung|Galaxy A{n}8|5|0|03-24|12|Galaxy A57|chip,disp
+samsung|Galaxy A{n}8|3|0|03-24|12|Galaxy A37|chip,bat
+samsung|Galaxy A{n}8|1|0|08-20|12|Galaxy A17|bat,cam
+samsung|Galaxy A{n}8|0|0|08-28|12|Galaxy A07|bat,chip
+apple|iPhone {n}|18|1|03-25|12|iPhone 17|chip,cam
+apple|iPhone {n}e|18|1|03-25|12|iPhone 17e|chip,bat
+apple|iPhone {n} Pro|19|1|09-18|12|iPhone 18 Pro|chip,cam
+apple|iPhone {n} Pro Max|19|1|09-18|12|iPhone 18 Pro Max|cam,bat
+apple|iPhone Air {n}|2|1|03-25|18|iPhone Air|bat,cam
+apple|iPhone Duo {n}|2|1|10-22|12|iPhone Duo|cam,chip
+xiaomi|Xiaomi {n} Pro|19|1|09-26|12|Xiaomi 18 Pro|chip,cam
+xiaomi|Xiaomi {n} Pro Max|19|1|09-26|12|Xiaomi 18 Pro Max|chip,cam
+xiaomi|Xiaomi {n} Ultra|18|1|02-26|12|Xiaomi 17 Ultra|cam,chip
+xiaomi|Xiaomi {n}T Pro|17|1|09-20|12|Xiaomi 15T Pro|chip,bat
+xiaomi|Redmi Note {n}|16|1|01-15|12|Redmi Note 15|bat,disp
+xiaomi|Redmi Note {n} Pro|16|1|01-15|12|Redmi Note 15 Pro|bat,cam
+xiaomi|Redmi {n}|17|1|08-18|12|Redmi 15|bat,chip
+xiaomi|Redmi {n}C|17|1|08-25|12|Redmi 15C|bat,disp
+xiaomi|Redmi A{n}|7|1|03-18|12|Redmi A5|bat,chip
+xiaomi|POCO X{n} Pro|9|1|01-28|12|POCO X8 Pro|chip,bat
+xiaomi|POCO F{n} Pro|9|1|11-20|12|POCO F8 Pro|chip,bat
+oppo|Find X{n}|11|1|09-24|12|Find X10|cam,chip
+oppo|Find X{n} Pro Max|11|1|09-24|12|Find X10 Pro Max|cam,bat
+oppo|Find N{n}|7|1|02-20|12|Find N5|chip,bat
+oppo|Reno{n}|18|1|05-22|6|Reno17|cam,bat
+oppo|OPPO A{n} Pro|7|1|09-15|12|OPPO A6 Pro|bat,disp
+oppo|OPPO A{n}x|7|1|11-28|12|OPPO A6x|bat,chip
+oppo|OPPO A{n}|7|1|05-10|12|OPPO A5|bat,chip
+oneplus|OnePlus {n}|17|1|10-13|12|OnePlus 16|chip,bat
+oneplus|OnePlus Nord {n}|7|1|04-10|12|OnePlus Nord 6|bat,chip
+realme|realme GT {n} Pro|9|1|10-20|12|realme GT 8 Pro|chip,cam
+realme|realme {n} Pro+|17|1|01-08|12|realme 16 Pro+|cam,bat
+realme|realme C{n}5|9|1|11-24|12|realme C85|bat,disp
+realme|realme P{n}|5|1|08-20|12|realme P4|bat,chip
+vivo|vivo X{n}00|6|1|09-28|12|vivo X500|cam,chip
+vivo|vivo X{n}00 Pro Max|6|1|09-28|12|vivo X500 Pro Max|cam,bat
+vivo|vivo V{n}0|9|1|05-18|8|vivo V80|cam,bat
+vivo|vivo Y{n}|31|1|01-12|12|vivo Y29|bat,disp
+vivo|vivo Y{n}|23|1|09-10|12|vivo Y21|bat,chip
+vivo|iQOO {n}|17|1|10-28|12|iQOO 16|chip,bat
+vivo|iQOO Neo{n}|12|1|05-26|12|iQOO Neo10|chip,bat
+honor|Honor Magic{n}|10|1|09-28|12|Honor Magic9|chip,cam
+honor|Honor Magic{n} Pro Max|10|1|09-28|12|Honor Magic9 Pro Max|cam,bat
+honor|Honor Magic V{n}|7|1|07-02|12|Honor Magic V5|bat,chip
+honor|Honor {n}00|7|1|04-24|12|Honor 600|cam,bat
+honor|Honor X{n}d|11|1|10-14|12|Honor X9d|bat,disp
+huawei|Huawei Mate {n}0|10|1|10-08|12|Huawei Mate 90|chip,cam
+huawei|Huawei Mate {n}0 Pro|10|1|10-08|12|Huawei Mate 90 Pro|chip,cam
+huawei|Huawei Pura {n}0|10|1|05-14|12|Huawei Pura 90|cam,chip
+huawei|Huawei nova {n}|16|1|06-04|6|Huawei nova 15|cam,bat
+tecno|Tecno Camon {n}0 Pro|6|1|02-26|12|Tecno Camon 50 Pro|cam,disp
+tecno|Tecno Spark {n}0|5|1|07-08|12|Tecno Spark 40|bat,disp
+tecno|Tecno Pop {n}|11|1|09-12|12|Tecno Pop 9|bat,chip
+infinix|Infinix Note {n}0 Pro|7|1|03-10|12|Infinix Note 60 Pro|disp,bat
+infinix|Infinix Hot {n}0 Pro|7|1|07-14|12|Infinix Hot 60 Pro|bat,disp
+infinix|Infinix Smart {n}|11|1|09-08|12|Infinix Smart 9|bat,chip
+itel|itel A{n}00|1|1|05-16|12|itel A90|bat,chip
+itel|itel P{n}5|7|1|08-14|12|itel P65|bat,chip
+motorola|Motorola Razr {n}0 Ultra|7|1|05-12|12|Motorola Razr 60 Ultra|chip,bat
+motorola|Motorola Signature {n}|28|1|12-09|12|Motorola Signature 27|cam,chip
+motorola|Motorola Edge {n}0 Pro|7|1|04-24|12|Motorola Edge 60 Pro|cam,bat
+motorola|Moto G{n}|27|10|01-22|12|Moto G15|bat,disp
+motorola|Moto G{n}|57|10|06-05|12|Moto G56|bat,chip
+motorola|Moto G0{n}|7|1|09-10|12|Moto G06|bat,chip
+google|Google Pixel {n}|12|1|08-20|12|Google Pixel 11|cam,chip
+google|Google Pixel {n} Pro XL|12|1|08-20|12|Google Pixel 11 Pro XL|cam,chip
+google|Google Pixel {n}a|11|1|03-05|12|Google Pixel 10a|chip,bat
+nothing|Nothing Phone ({n}a) Pro|5|1|03-05|12|Nothing Phone (4a) Pro|cam,chip
+nothing|Nothing Phone ({n})|4|1|07-10|24|Nothing Phone (3)|cam,chip
+nothing|CMF Phone {n} Pro|3|1|04-28|12|CMF Phone 2 Pro|bat,cam
+hmd|HMD Pulse {n}|2|1|04-22|12|HMD Pulse|bat,chip
+sony|Sony Xperia 1 {r}|9|1|06-05|12|Sony Xperia 1 VIII|cam,chip
+sony|Sony Xperia 10 {r}|8|1|09-18|12|Sony Xperia 10 VII|bat,chip
+zte|RedMagic {n} Pro|12|1|10-22|12|RedMagic 11 Pro|chip,bat
+zte|ZTE Blade V{n}0|8|1|10-15|12|ZTE Blade V70|bat,disp
+sharp|Sharp AQUOS sense{n}|11|1|11-10|12|Sharp AQUOS sense9|chip,cam
+fairphone|Fairphone {n}|7|1|06-25|24|Fairphone 6|cam,chip
+tcl|TCL {n}0 NXTPAPER|7|1|06-20|12|TCL 60 NXTPAPER|disp,bat
+lava|Lava Agni {n}|5|1|10-09|12|Lava Agni 3|cam,chip
+lava|Lava Yuva {n}|6|1|11-28|12|Lava Yuva 4|bat,chip
+ulefone|Ulefone Armor {n}|31|1|09-14|12|Ulefone Armor 27T Pro|bat,chip
+doogee|Doogee S{n}00|3|1|08-22|12|Doogee S200|bat,chip
+blackview|Blackview BL{n}000|10|1|06-18|12|Blackview BL9000 Pro|bat,chip
+oukitel|Oukitel WP{n}0|5|1|11-12|12|Oukitel WP30 Pro|bat,chip

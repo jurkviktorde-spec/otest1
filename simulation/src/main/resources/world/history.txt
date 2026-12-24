@@ -1,0 +1,21 @@
+# Поставки смартфонов по кварталам, млн. IDC. III кв. 2025 и III кв. 2026: факт (таблица IDC от 26.11.2026).
+# Остальные кварталы: оценка по публикациям IDC прошлых лет, построчно не перепроверялись. До 2025 года OPPO без realme.
+2022-Q1|samsung=73.6 apple=56.5 xiaomi=39.9 oppo=27.4 vivo=25.3 total=314.1
+2022-Q2|samsung=62.4 apple=44.6 xiaomi=39.5 oppo=24.7 vivo=24.8 total=286
+2022-Q3|samsung=64 apple=51.9 xiaomi=40.5 oppo=25.9 vivo=25.9 total=301.9
+2022-Q4|samsung=58.2 apple=72.3 xiaomi=33.2 oppo=25.3 vivo=22.9 total=300.3
+2023-Q1|samsung=60.5 apple=55.2 xiaomi=30.5 oppo=27.4 vivo=20.5 total=268.6
+2023-Q2|samsung=53.5 apple=42.5 xiaomi=33.2 oppo=25.4 vivo=21.4 total=265.3
+2023-Q3|samsung=59.5 apple=53.6 xiaomi=41.5 oppo=27 vivo=22 total=302.8
+2023-Q4|samsung=53 apple=80.5 xiaomi=40.7 oppo=25 vivo=24.1 total=326.1
+2024-Q1|samsung=60.1 apple=50.1 xiaomi=40.8 oppo=25.2 vivo=21.4 total=289.4
+2024-Q2|samsung=53.9 apple=45.2 xiaomi=42.3 oppo=25.8 vivo=25.9 total=285.4
+2024-Q3|samsung=57.8 apple=56 xiaomi=42.8 oppo=28.8 vivo=27 total=316.1
+2024-Q4|samsung=51.7 apple=76.9 xiaomi=42.7 oppo=26 vivo=27.1 total=331.7
+2025-Q1|samsung=60.6 apple=57.9 xiaomi=41.8 oppo=23.5 vivo=22.7 total=304.9
+2025-Q2|samsung=58 apple=46.4 xiaomi=42.5 oppo=26 vivo=27.1 total=295.2
+2025-Q3|samsung=61.4 apple=59.7 xiaomi=43.4 oppo=39.1 vivo=27.9 total=327.3
+2025-Q4|samsung=61.2 apple=81.3 xiaomi=37.8 oppo=35 vivo=27.1 total=336.3
+2026-Q1|samsung=61.5 apple=59.5 xiaomi=34.5 oppo=31 vivo=22 total=290
+2026-Q2|samsung=55 apple=46 xiaomi=33 oppo=27.5 vivo=21 total=262
+2026-Q3|samsung=57.8 apple=57.4 xiaomi=30.7 oppo=25 vivo=19.2 total=258.1

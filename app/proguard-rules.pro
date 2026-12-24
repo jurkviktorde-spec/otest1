@@ -1,0 +1,2 @@
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers class ru.smartsim.sim.** { *** Companion; kotlinx.serialization.KSerializer serializer(...); }

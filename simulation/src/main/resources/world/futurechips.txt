@@ -1,0 +1,21 @@
+# основа|шаблон имени|следующий номер|месяц ежегодного выхода|рост в год %|рост цены %
+a20p|Apple A{n} Pro|21|09|15|5
+a20|Apple A{n}|21|09|14|5
+sd8e6|Snapdragon 8 Elite Gen {n}|7|09|18|6
+sd8ee6|Snapdragon 8 Elite Extreme Gen {n}|7|09|18|6
+sd8sg4|Snapdragon 8s Gen {n}|5|04|16|3
+sd7g4|Snapdragon 7 Gen {n}|5|05|15|3
+sd6g4|Snapdragon 6 Gen {n}|5|02|12|2
+sd4g2|Snapdragon 4 Gen {n}|4|06|10|1
+d9600|Dimensity {n}700|9|09|17|5
+d9600p|Dimensity {n}700 Pro|9|09|17|5
+d8500|Dimensity {n}600|8|01|15|3
+d7400|Dimensity {n}500|7|02|13|2
+d6300|Dimensity {n}400|6|04|10|1
+g200|Helio G{n}00|3|05|7|1
+ex2700|Exynos {n}00|28|12|17|5
+ex1680|Exynos {n}80|17|03|14|3
+gt6|Google Tensor G{n}|7|08|18|4
+k9050p|Kirin 90{n}0 Pro|7|10|15|4
+k8020|Kirin 80{n}0|4|06|14|3
+t7250|Unisoc T7{n}50|3|02|8|1

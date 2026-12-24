@@ -1,0 +1,84 @@
+# ЧИСЛА БАЛАНСА. Формат: ключ = значение   # пояснение
+# --- рынок ---
+worldStart = 2026-10-01
+q4Factor = 1.03            # IV квартал к III кварталу 2026 (праздники минус кризис)
+yearShipments = 1130       # базовый годовой спрос, млн
+memoryDemandDrag = 0.055   # насколько дорогая память снижает спрос
+recoveryPerYear = 0.14     # рост спроса после кризиса
+shareInertia = 0.62        # 0..1 насколько доля бренда держится за привычку
+fitMax = 1.9               # предел отклонения силы бренда от исходной
+congestion = 0.42          # насколько тяжелее расти огромной доле
+offerDecayPerYear = 0.85   # устаревание модели
+launchBoost = 0.75         # прибавка интереса на старте
+launchBoostDays = 26
+reviewsWeight = 0.030      # вес одного балла оценки
+priceSensitivity = 1.55
+adsPower = 0.10
+saleLifeMonths = 26
+saleLifeMonthsApple = 40
+minOffersPerBrand = 1
+worldElasticity = 0.35
+# --- память ---
+dramIndexStart = 4.0       # Counterpoint, август 2026: примерно x4 за год
+nandIndexStart = 3.0
+dramPeak = 4.6
+memoryPeak = 2027-03-01
+memoryHalfLifeDays = 430
+dramFloor = 1.25
+nandFloor = 1.2
+# --- парк ---
+retireShape = 3.1
+retireScaleYears = 6.55
+fleetGrowth = 0.010
+secondHandShare = 0.24
+# --- деньги ---
+channelMargin = 0.15
+rndShare = 0.075
+opexShare = 0.09
+servicesPerDeviceYear = 2.2
+servicesPerDeviceYearApple = 58
+taxRate = 0.21
+warrantyRepairShare = 0.23 # доля средней цены на один ремонт
+adsCostPerPoint = 2200000
+# --- создание (секунды) ---
+devPhoneMin = 60
+devPhoneMax = 150
+osMajorMin = 60
+osMajorMax = 120
+updateMin = 20
+updateMax = 40
+appMin = 5
+appMax = 20
+eventMin = 5
+# --- раздача (секунды) ---
+rolloutFast = 300
+rolloutNormal = 3600
+rolloutSlow = 86400
+autoInstall = 0.56         # ставят сразу
+delayInstall = 0.30        # ставят в ближайшие дни
+delayDays = 4.5
+forceInstall = 0.985
+bugChanceFast = 0.34
+bugChanceTested = 0.07
+# --- поломки ---
+faultScale = 1.0
+childMonths = 1.6
+wearYears = 4.6
+warrantyYears = 1.6
+repairHardware = 0.62      # доля владельцев, которые несут в ремонт
+returnRate = 0.028
+badBatchChance = 0.13
+# --- репутация ---
+repReturnDays = 240
+trustFaultWeight = 0.9
+trustOffPenalty = 22
+# --- события ---
+eventMeanDays = 9
+newsKeep = 500
+reviewsKeep = 700
+reviewEverySec = 60
+# --- конкуренты ---
+aiPriceCutMonthly = 0.012
+aiBugChance = 0.16
+aiPatchDays = 34
+playerDefaultStockDays = 45
