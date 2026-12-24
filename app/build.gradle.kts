@@ -32,7 +32,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     packaging { resources.excludes += setOf("META-INF/*.version", "META-INF/LICENSE*", "DebugProbesKt.bin", "kotlin-tooling-metadata.json") }
-    testOptions { unitTests.isIncludeAndroidResources = true; unitTests.all { it.maxHeapSize = "3g" } }
+    testOptions { unitTests.isIncludeAndroidResources = true; unitTests.all { it.maxHeapSize = "2500m"; it.maxParallelForks = 3 } }
     lint { checkReleaseBuilds = false; abortOnError = true }
 }
 dependencies {

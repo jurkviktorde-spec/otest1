@@ -23,6 +23,8 @@ import androidx.compose.runtime.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.*
 import ru.smartsim.sim.ShellStyle
 import ru.smartsim.sim.Catalog
 import ru.smartsim.sim.Device
@@ -36,23 +38,22 @@ import java.io.File
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xhdpi")
-class ScreensTest {
+abstract class ScreensBase {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
-    private val cfg = File("build/shots.txt").let { f -> if (f.exists()) f.readLines().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
-    private val dir = cfg["dir"]?.let { File(it).apply { mkdirs() } }
-    private val only = cfg["only"]?.split(',')?.toSet()
-    private val dark = cfg["dark"] == "1"
-    private val scroll = cfg["scroll"]?.toInt() ?: 0
+    protected val cfg = File("build/shots.txt").let { f -> if (f.exists()) f.readLines().filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }
+    protected val dir = cfg["dir"]?.let { File(it).apply { mkdirs() } }
+    protected val only = cfg["only"]?.split(',')?.toSet()
+    protected val dark = cfg["dark"] == "1"
+    protected val scroll = cfg["scroll"]?.toInt() ?: 0
 
-    private fun settle(n: Int = 12) { repeat(n) { Thread.sleep(60); rule.mainClock.advanceTimeBy(150); rule.waitForIdle() } }
-    private fun shot(name: String) {
+    protected fun settle(n: Int = 12) { repeat(n) { Thread.sleep(60); rule.mainClock.advanceTimeBy(150); rule.waitForIdle() } }
+    protected fun shot(name: String) {
         val d = dir ?: return; val v = rule.activity.window.decorView
         rule.runOnUiThread { val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b)); File(d, "$name${if (dark) "-d" else ""}.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     }
 
-    @Test fun allScreensOpen() {
-        cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }
-        cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }
+    /** Готовит игру с богатым миром и возвращает все экраны. */
+    protected fun world(): List<Go> {
         core = Core(ApplicationProvider.getApplicationContext()); core.prefs.calm = true; core.prefs.sfx = 0; core.prefs.music = 0; core.prefs.theme = if (dark) 2 else 1; core.prefs.asked = true
         val e = World0.rich(System.currentTimeMillis()); val w = e.w
         println(w.models.filter { it.byPlayer }.joinToString { "${it.name} ${it.id} ${e.active(it.id)} ${it.stock}" } + " обновлений ${w.rollouts.count { it.brand == 0 }} игрок ${w.player} времени ${w.t} создан ${w.created}")
@@ -63,6 +64,38 @@ class ScreensTest {
         val l = listOf(Go("home"), Go("brands"), Go("newbrand"), Go("make"), Go("make", m1), Go("dev", w.jobs.last { it.kind == "phone" }.id), Go("present", w.ready.last().id), Go("scores", m1), Go("model", m1), Go("sales", mine), Go("updates"), Go("compose"), Go("major"), Go("shell"), Go("rollout", r.id), Go("module"), Go("module", 0), Go("os", ver), Go("oscmp"), Go("osscores", ver), Go("control"), Go("control", 0, m1), Go("offed"), Go("device", s = dev), Go("device", s = off), Go("hand", s = dev), Go("hand", s = broken), Go("hand", s = "demo.$m1"),
             Go("fault", m1, f), Go("stats", 0), Go("stats", 1), Go("stats", 2), Go("stats", 3), Go("stats", 4), Go("stats", 5), Go("stats2", 1), Go("card"), Go("reviews"), Go("wishes"), Go("news"), Go("article", w.news.last().id), Go("event", w.events.lastOrNull()?.id ?: 0), Go("brand"), Go("factories"), Go("goals"), Go("museum"), Go("money"), Go("notices"), Go("settings"), Go("restart"), Go("search"), Go("search", 1), Go("search", 2), Go("compare"), Go("compare", m1, mine))
         runBlocking { check(core.import(SaveCodec.encode(w)) == null) }
+        return l
+    }
+
+    protected fun press(part: Int) {
+        val l = world(); val nav = Nav(); rule.mainClock.autoAdvance = false; rule.setContent { Root(nav) }; settle(20); var n = 0
+        for ((q, g) in l.withIndex()) { if (q % 4 != part || only != null && g.name !in only) continue
+            var i = 0
+            while (i < 40) {
+                rule.runOnUiThread { core.message.value = null; core.banner.value = null; rule.activity.onBackPressedDispatcher.onBackPressed(); nav.home(); nav.reset(g.name, g.a, g.b, g.s) }; settle(3)
+                val nodes = rule.onAllNodes(hasClickAction()); val c = nodes.fetchSemanticsNodes(); if (i >= c.size) break
+                if (g.name == "card") rule.runOnUiThread { rule.activity.window.decorView.draw(android.graphics.Canvas(Bitmap.createBitmap(822, 1782, Bitmap.Config.ARGB_8888))) }
+                val name = c[i].config.let { x -> x.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: x.getOrNull(SemanticsProperties.Text)?.joinToString() ?: "?" }
+                println("нажимаю $g №$i «$name»"); nodes[i].performSemanticsAction(SemanticsActions.OnClick); settle(3); i++; n++
+                // Открылся лист снизу: нажимаем последнюю кнопку и в нём
+                val after = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size
+                if (after > 0 && i % 3 == 0) { rule.onAllNodes(hasClickAction())[after - 1].performSemanticsAction(SemanticsActions.OnClick); settle(2) }
+            }
+        }
+        println("нажатий $n"); runBlocking { core.read { ru.smartsim.sim.SaveCodec.encode(it.w) } }
+    }
+    /** Прокрутка настоящим жестом. */
+    protected fun drag() { val v = rule.activity.window.decorView; val t = android.os.SystemClock.uptimeMillis(); val x = v.width * .5f; var y = v.height * .82f; fun ev(a: Int, dt: Long) = android.view.MotionEvent.obtain(t, t + dt, a, x, y, 0).let { v.dispatchTouchEvent(it); it.recycle() }
+        ev(android.view.MotionEvent.ACTION_DOWN, 0); for (i in 1..20) { y -= v.height * .035f; ev(android.view.MotionEvent.ACTION_MOVE, i * 16L) }; ev(android.view.MotionEvent.ACTION_MOVE, 600); ev(android.view.MotionEvent.ACTION_UP, 700) }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xhdpi")
+class ScreensTest : ScreensBase() {
+    @Test fun allScreensOpen() {
+        cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }
+        cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }
+        val l = world()
         val nav = Nav(); rule.mainClock.autoAdvance = false; rule.setContent { Root(nav) }; settle(20)
         val seen = HashMap<String, Int>()
         for (g in l) { val n = seen.merge(g.name, 1, Int::plus)!!; if (only != null && g.name !in only && "${g.name}$n" !in only) continue
@@ -84,7 +117,26 @@ class ScreensTest {
         for (c in l) { if (only != null && "apps" !in only && c.name !in only) continue; println("экран ${c.name}"); cur = c; settle(4); shot(c.name) }
     }
 
-    /** Прокрутка настоящим жестом. */
-    private fun drag() { val v = rule.activity.window.decorView; val t = android.os.SystemClock.uptimeMillis(); val x = v.width * .5f; var y = v.height * .82f; fun ev(a: Int, dt: Long) = android.view.MotionEvent.obtain(t, t + dt, a, x, y, 0).let { v.dispatchTouchEvent(it); it.recycle() }
-        ev(android.view.MotionEvent.ACTION_DOWN, 0); for (i in 1..20) { y -= v.height * .035f; ev(android.view.MotionEvent.ACTION_MOVE, i * 16L) }; ev(android.view.MotionEvent.ACTION_MOVE, 600); ev(android.view.MotionEvent.ACTION_UP, 700) }
+
 }
+
+/** Нажимает каждую кнопку на каждом четвёртом экране; четыре класса идут параллельно. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xhdpi")
+class Buttons0Test : ScreensBase() { @Test fun everyButton() = press(0) }
+
+/** Нажимает каждую кнопку на каждом четвёртом экране; четыре класса идут параллельно. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xhdpi")
+class Buttons1Test : ScreensBase() { @Test fun everyButton() = press(1) }
+
+/** Нажимает каждую кнопку на каждом четвёртом экране; четыре класса идут параллельно. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xhdpi")
+class Buttons2Test : ScreensBase() { @Test fun everyButton() = press(2) }
+
+/** Нажимает каждую кнопку на каждом четвёртом экране; четыре класса идут параллельно. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xhdpi")
+class Buttons3Test : ScreensBase() { @Test fun everyButton() = press(3) }
+
