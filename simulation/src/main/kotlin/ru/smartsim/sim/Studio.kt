@@ -39,7 +39,7 @@ object Studio {
             form = if (fold) (if (big) Form.BOOK else Form.FLIP) else if (idea == 8) Form.RUGGED else Form.BAR, chip = chips.first().id, ram = if (price > 900) 12 else if (price > 330) 8 else if (price > 170) 6 else 4, storage = if (price > 480) 256 else if (price > 110) 128 else 64, display = "lcdb", res = "H", hz = 90, sensor = "s50o", uwMp = 0, teleMp = 0, frontMp = 8,
             store = "emmc", mem = "lp4x", cool = "gr", modem = "m4g", wifi = "w5", finger = "fside", speaker = "mono", haptic = "erm", glass = "g3", frame = "pl", back = if (idea == 8) "bfi" else "bpl", battery = "lion",
             mah = when (idea) { 5 -> 7000; 1 -> 5500; 8 -> 8000; 9 -> 4000; 7 -> 4300; 3 -> 6000; else -> 5000 }, watt = 18, ip = if (idea == 8) 69 else 53, h = 161f, w = 76f, d = if (idea == 9) 6.4f else if (idea == 8) 14.5f else 8f, diag = 6.7f, bezel = 2.6f,
-            cam = listOf("v2", "c3", "sq4", "pill3", "bar3")[Rnd.int(5, w.seed, 41 + salt, idea.toLong())], nfc = price > 140, texture = if (idea == 6) Texture.LEATHER else Texture.MATTE, colors = Rivals.palette(w.seed, 900 + idea + salt * 7, 3),
+            cam = listOf("v2", "c3", "sq4", "pill3", "bar3")[Rnd.int(5, w.seed, 41 + salt, idea.toLong())], nfc = price > 140, texture = if (idea == 6) Texture.LEATHER else Texture.MATTE, colors = Rivals.palette(w.seed, 900 + idea + salt * 7, 3).let { it.drop(1) + it[0] },
         )
         if (fold) s = s.copy(display = "oledf", hinge = "h2", glass = "utg", h = if (big) 157f else 167f, w = if (big) 143f else 74f, d = if (big) 4.6f else 6.9f, diag = if (big) 8f else 6.9f, res = "F")
         fun norm(x: PhoneSpec): PhoneSpec { var y = x.copy(nits = min(x.comp(x.display).a.toInt(), 6000), mainMp = x.comp(x.sensor).a.toInt(), mainInv = x.comp(x.sensor).b.toFloat()); if (y.lcd) y = y.copy(finger = "fside"); if (!y.chipInfo.g5) y = y.copy(modem = "m4g"); return y }
@@ -149,7 +149,7 @@ object Studio {
         }
     }
 
-    val tones = listOf("Дерзко", "Душевно", "По делу", "Как праздник")
+    val tones = listOf("Дерзко", "Душевно", "По делу", "Празднично")
     val toneFit = listOf(listOf(3, 4, 9), listOf(0, 5, 8, 1), listOf(2, 3, 5, 6), listOf(6, 7, 9, 0))
 
     /** Какие фишки можно показать на сцене и насколько они сильны. */

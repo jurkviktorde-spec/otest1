@@ -39,7 +39,7 @@ fun contrast(a: Color, b: Color): Float { val x = a.luminance() + 0.05f; val y =
 fun mix(a: Color, b: Color, k: Float) = Color(a.red + (b.red - a.red) * k, a.green + (b.green - a.green) * k, a.blue + (b.blue - a.blue) * k, a.alpha + (b.alpha - a.alpha) * k)
 
 /** Фирменный цвет подгоняется, пока не станет хорошо виден на фоне темы. */
-fun fit(c: Color, bg: Color, need: Float = 3.6f): Color {
+fun fit(c: Color, bg: Color, need: Float = 4.6f): Color {
     val to = if (bg.luminance() > 0.4f) Color(0xFF0A1416) else Color.White
     var x = c; var k = 0f
     while (contrast(x, bg) < need && k < 0.95f) { k += 0.06f; x = mix(c, to, k) }
@@ -51,9 +51,9 @@ fun pal(dark: Boolean, brand: Color): Pal {
     val a = fit(brand, bg)
     return Pal(
         dark, bg, if (dark) Color(0xFF141B1E) else Color.White, if (dark) Color(0xFF1E272B) else Color(0xFFE3E8E8),
-        if (dark) Color(0xFFEEF3F4) else Color(0xFF0F191C), if (dark) Color(0xFFA3B2B8) else Color(0xFF526066), if (dark) Color(0xFF74848A) else Color(0xFF7C8A90), if (dark) Color(0x1FFFFFFF) else Color(0x17101C20),
+        if (dark) Color(0xFFEEF3F4) else Color(0xFF0F191C), if (dark) Color(0xFFA3B2B8) else Color(0xFF526066), if (dark) Color(0xFF74848A) else Color(0xFF616F75), if (dark) Color(0x1FFFFFFF) else Color(0x17101C20),
         a, if (contrast(a, Color.White) >= 3.0f) Color.White else Color(0xFF0A1416),
-        if (dark) Color(0xFF4CD3A0) else Color(0xFF128A5E), if (dark) Color(0xFFF3B95A) else Color(0xFFAD6D00), if (dark) Color(0xFFFF8370) else Color(0xFFC93A28),
+        if (dark) Color(0xFF4CD3A0) else Color(0xFF0F7A53), if (dark) Color(0xFFF3B95A) else Color(0xFF965D00), if (dark) Color(0xFFFF8370) else Color(0xFFC93A28),
         if (dark) mix(bg, a, 0.20f) else mix(bg, a, 0.17f), if (dark) darkSeries else lightSeries,
     )
 }

@@ -158,7 +158,7 @@ object Control {
                         val k = sh.pow(0.4)
                         br.trust = max(3.0, br.trust - Bal.d("trustOffPenalty") * 2.2 * k); br.rep = max(3.0, br.rep - 12 * k); br.shares *= 1 - 0.28 * k; br.fit = max(0.05, br.fit * (1 - 0.55 * k)); br.loyalty = max(5.0, br.loyalty - 12 * k)
                         val fine = n * 9; br.money[8] += fine
-                        e.schedule(w.t + 3 * HOUR, "aftermath", id, 1)
+                        if (x == 0) e.schedule(w.t + 3 * HOUR, "aftermath", id, 1)
                     } else {
                         me.trust = max(3.0, me.trust - 16 * (n / 5e7).coerceIn(0.05, 1.0).pow(0.35)); me.rep = max(3.0, me.rep - 9 * (n / 5e7).coerceIn(0.05, 1.0).pow(0.35)); me.shares *= 0.93
                         br.fit = max(0.05, br.fit * (1 - 0.18 * sh)); br.shares *= 1 - 0.08 * sh

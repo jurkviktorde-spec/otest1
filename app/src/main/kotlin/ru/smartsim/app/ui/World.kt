@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.*
@@ -62,7 +63,7 @@ object Geo {
 class Camera(z: Float = 1f, x: Float = .53f, y: Float = Geo.h.toFloat() * .46f) {
     var z by mutableFloatStateOf(z); var x by mutableFloatStateOf(x); var y by mutableFloatStateOf(y); var w = 1f; var h = 1f
     val fit get() = max(w, h / Geo.h.toFloat() * .72f)
-    fun clamp() { z = z.coerceIn(.8f, 900f); x = x.coerceIn(0f, 1f); y = y.coerceIn(0f, Geo.h.toFloat()) }
+    fun clamp() { z = z.coerceIn(.8f, 900f); x = x.coerceIn(0f, 1f); val e = min(Geo.h.toFloat() / 2, h / (fit * z) / 2 * .8f); y = y.coerceIn(e, Geo.h.toFloat() - e) }
     fun at(lat: Double, lon: Double) = Offset(((Geo.x(lon) - x) * fit * z + w / 2).toFloat(), ((Geo.y(lat) - y) * fit * z + h / 2).toFloat())
     fun lat(o: Offset) = Geo.lat(y + (o.y - h / 2.0) / (fit * z)); fun lon(o: Offset) = Geo.lon(x + (o.x - w / 2.0) / (fit * z))
     suspend fun fly(lat: Double, lon: Double, to: Float, calm: Boolean) { val x0 = x; val y0 = y; val z0 = z; val x1 = Geo.x(lon).toFloat(); val y1 = Geo.y(lat).toFloat(); if (calm) { x = x1; y = y1; z = to; return }; Animatable(0f).animateTo(1f, tween(850, easing = FastOutSlowInEasing)) { val k = value; x = x0 + (x1 - x0) * k; y = y0 + (y1 - y0) * k; z = exp(ln(z0) + (ln(to) - ln(z0)) * k) } }
@@ -79,7 +80,7 @@ fun WorldMap(cam: Camera, m: Modifier = Modifier, glow: List<Glow> = emptyList()
     val lamp = if (p.dark) Color(0xFFFFE2A6) else p.accent; val tw = if (calm || glow.isEmpty()) 0f else rememberInfiniteTransition(label = "tw").animateFloat(0f, 6.2832f, infiniteRepeatable(tween(3600, easing = LinearEasing)), label = "tw").value
     val dots = remember(glow) { glow.flatMapIndexed { i, g -> val n = (3 + 22 * sqrt(g.n / 6e7)).toInt().coerceIn(3, 46); List(n) { k -> val a = Rnd.u(i.toLong(), k.toLong(), 1) * 6.283; val r = Rnd.u(i.toLong(), k.toLong(), 2).pow(1.7) * (1.2 + sqrt(g.n / 6e7) * 2.2); val u = Rnd.u(i.toLong(), k.toLong(), 3); val la = g.lat + sin(a) * r * .7; val lo = g.lon + cos(a) * r; val st = if (u < g.off) 2 else if (u < g.off + g.bad) 1 else 0; floatArrayOf(la.toFloat(), lo.toFloat(), st.toFloat(), Rnd.u(i.toLong(), k.toLong(), 4).toFloat()) } } }
     val pinsNow by rememberUpdatedState(pins); val nightPath = if (night) nightArea(core.now() / (10 * MIN)) else null
-    Canvas(m.clipToBounds().semantics { contentDescription = "Карта мира с телефонами" }.pointerInput(Unit) { detectTransformGestures { c, pan, zoom, _ -> val k = cam.fit * cam.z; val fx = cam.x + (c.x - cam.w / 2) / k; val fy = cam.y + (c.y - cam.h / 2) / k; cam.z *= zoom; cam.clamp(); val k2 = cam.fit * cam.z; cam.x = fx - (c.x - cam.w / 2) / k2 - pan.x / k2; cam.y = fy - (c.y - cam.h / 2) / k2 - pan.y / k2; cam.clamp() } }
+    Canvas(m.clipToBounds().semantics { contentDescription = "Карта мира с телефонами" }.pointerInput(Unit) { mapGestures({ night || cam.z > 1.15f }) { c, pan, zoom -> val k = cam.fit * cam.z; val fx = cam.x + (c.x - cam.w / 2) / k; val fy = cam.y + (c.y - cam.h / 2) / k; cam.z *= zoom; cam.clamp(); val k2 = cam.fit * cam.z; cam.x = fx - (c.x - cam.w / 2) / k2 - pan.x / k2; cam.y = fy - (c.y - cam.h / 2) / k2 - pan.y / k2; cam.clamp() } }
         .pointerInput(Unit) { detectTapGestures(onDoubleTap = { cam.x += (it.x - cam.w / 2) / (cam.fit * cam.z) / 2; cam.y += (it.y - cam.h / 2) / (cam.fit * cam.z) / 2; cam.z *= 2.2f; cam.clamp() }) { o -> val hit = pinsNow.minByOrNull { (cam.at(it.lat, it.lon) - o).getDistance() }?.takeIf { (cam.at(it.lat, it.lon) - o).getDistance() < 30.dp.toPx() }; if (hit != null) onPin(hit.key) else onCountry(Geo.country(cam.lat(o), cam.lon(o))) } }) {
         cam.w = size.width; cam.h = size.height; drawRect(sea)
         val s = cam.fit * cam.z / Geo.K; val ox = size.width / 2 - cam.x * cam.fit * cam.z; val oy = size.height / 2 - cam.y * cam.fit * cam.z
@@ -97,6 +98,18 @@ fun WorldMap(cam: Camera, m: Modifier = Modifier, glow: List<Glow> = emptyList()
         val ph = if (cam.z > 200) 30.dp.toPx() else 21.dp.toPx()
         for (q in pins) { val o = cam.at(q.lat, q.lon); if (o.x < -40 || o.y < -40 || o.x > size.width + 40 || o.y > size.height + 40) continue; val c = if (q.state == 2) p.faint else if (q.state == 1) p.warn else p.good; val w = ph * .5f; drawCircle(c.copy(alpha = .20f), ph * .8f, o); drawRoundRect(if (q.state == 2) Color(0xFF15181A) else c, o - Offset(w / 2, ph / 2), Size(w, ph), CornerRadius(w * .28f)); drawRoundRect(Color.White, o - Offset(w / 2, ph / 2), Size(w, ph), CornerRadius(w * .28f), style = Stroke(1.6.dp.toPx())) }
     }
+}
+
+/** Щипок двигает карту всегда, один палец только когда [free]: иначе карта внутри списка мешала бы его листать. */
+private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.mapGestures(free: () -> Boolean, move: (Offset, Offset, Float) -> Unit) = awaitEachGesture {
+    awaitFirstDown(requireUnconsumed = false); var far = Offset.Zero; var own = false
+    do {
+        val e = awaitPointerEvent(); val many = e.changes.count { it.pressed } > 1; val pan = e.calculatePan(); val zoom = e.calculateZoom()
+        if (e.changes.any { it.isConsumed } && !own) break
+        far += pan
+        if (!own && (many || free() && far.getDistance() > viewConfiguration.touchSlop)) own = true
+        if (own && (many || free())) { move(e.calculateCentroid(useCurrent = false).takeIf { it != Offset.Unspecified } ?: Offset.Zero, pan, zoom); e.changes.forEach { if (it.positionChanged()) it.consume() } }
+    } while (e.changes.any { it.pressed })
 }
 
 /** Ночная сторона Земли: солнце стоит над своей долготой в полдень. */
@@ -134,10 +147,11 @@ fun ControlMap(brand0: Int, model0: Int) {
     Box(Modifier.fillMaxSize().background(p.bg)) {
         WorldMap(cam, Modifier.fillMaxSize(), glow, pins = pins, sel = t.country, onPin = { nav.go("device", s = it) }) { c -> if (c < 0) { if (t.country >= 0) t = t.copy(country = -1) } else { t = t.copy(country = c); if (cam.z < zoomOf(Catalog.countries[c]) * .7f) sc.launch { val q = Catalog.countries[c]; cam.fly(q.lat, q.lon, zoomOf(q), calm) } } }
         Column(Modifier.statusBarsPadding().fillMaxWidth()) {
-            Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IcoBtn("back", "Назад", bg = p.sheet) { nav.back() }; Spacer(Modifier.weight(1f)); if ((v?.offed ?: 0) > 0) Row(Modifier.tap { nav.go("offed") }.clip(CircleShape).background(p.bad).padding(14.dp, 9.dp), verticalAlignment = Alignment.CenterVertically) { Icon("off", c = Color.White, s = 16.dp); Txt("Отключено мной", Ty.small, Color.White, Modifier.padding(start = 7.dp)) }; IcoBtn("search", "Найти телефон", Modifier.padding(start = 6.dp), bg = p.sheet) { nav.go("search", 2) }; if (cam.z > 1.4f) IcoBtn("globe", "Весь мир", Modifier.padding(start = 6.dp), bg = p.sheet) { sc.launch { t = t.copy(country = -1); cam.fly(24.0, 11.0, 1f, calm) } } }
+            Row(Modifier.padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IcoBtn("back", "Назад", bg = p.sheet) { nav.back() }; Spacer(Modifier.weight(1f)); if ((v?.offed ?: 0) > 0) Row(Modifier.tap { nav.go("offed") }.clip(CircleShape).background(p.bad).padding(14.dp, 9.dp), verticalAlignment = Alignment.CenterVertically) { Icon("off", c = if (p.dark) p.bg else Color.White, s = 16.dp); Txt("Отключено мной", Ty.small, if (p.dark) p.bg else Color.White, Modifier.padding(start = 7.dp)) }; IcoBtn("search", "Найти телефон", Modifier.padding(start = 6.dp), bg = p.sheet) { nav.go("search", 2) }; if (cam.z > 1.4f) IcoBtn("globe", "Весь мир", Modifier.padding(start = 6.dp), bg = p.sheet) { sc.launch { t = t.copy(country = -1); cam.fly(24.0, 11.0, 1f, calm) } } }
             if (deep) Txt(if (pins.isEmpty()) "Ищем телефоны рядом" else "Нажми на телефон, чтобы открыть его", Ty.small, p.dim, Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).background(p.sheet.copy(alpha = .9f)).padding(14.dp, 7.dp))
         }
-        Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).padding(10.dp).navigationBarsPadding().clip(RoundedCornerShape(30.dp)).background(p.sheet).padding(18.dp, 16.dp)) {
+        val land = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+        Column(Modifier.align(if (land) Alignment.BottomEnd else Alignment.BottomCenter).widthIn(max = if (land) 380.dp else 620.dp).padding(10.dp).navigationBarsPadding().clip(RoundedCornerShape(30.dp)).background(p.sheet).padding(18.dp, 16.dp)) {
             Row(Modifier.fillMaxWidth().tap(scale = .985f) { sh.show { TargetSheet(t, me?.second != false) { t = it } } }, verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Txt(v?.title ?: "Все телефоны", Ty.head, p.accent, lines = 2); Count((v?.n ?: 0L).toDouble(), Ty.big) { Fmt.short(it) } }; Column(horizontalAlignment = Alignment.End) { Txt("${Fmt.short(v?.bad ?: 0)} с проблемой", Ty.small, p.warn); if ((v?.off ?: 0) > 0) Txt("${Fmt.short(v?.off ?: 0)} отключены", Ty.small, p.dim); Txt("Изменить группу", Ty.small, p.accent, Modifier.padding(top = 4.dp)) } }
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), Arrangement.SpaceBetween) { val l = if ((v?.off ?: 0) > 0) listOf("on" to "on") + quick.drop(1) else quick; for ((k, i) in l) Column(Modifier.weight(1f).tap(label = Control.kind(k).title) { ask(k) }, horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(52.dp).background(if (k == "off") p.bad.copy(alpha = .15f) else p.raise, CircleShape), Alignment.Center) { Icon(actIcon(i), c = if (k == "off") p.bad else p.ink) }; Txt(when (k) { "off" -> "Отключить"; "on" -> "Включить"; "reboot" -> "Рестарт"; "update" -> "Обновить"; else -> "Заряд 80%" }, Ty.tiny, m = Modifier.padding(top = 5.dp), lines = 1) } }
             MainButton("Все действия", ico = "launcher") { sh.show { ActsSheet { k -> if (k == "msg") sh.show { MsgSheet { txt -> ask("msg", -1, txt) } } else if (k == "fnoff" || k == "fnon") sh.show { FnSheet { i -> ask(k, i) } } else ask(k) } } }

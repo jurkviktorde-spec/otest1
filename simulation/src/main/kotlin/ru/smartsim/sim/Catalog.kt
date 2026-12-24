@@ -101,12 +101,33 @@ object Catalog {
     val nC: Int by lazy { countries.size }
     val countryIdx: Map<String, Int> by lazy { countries.associate { it.code to it.i } }
 
+    /** Контур, который переходит линию перемены дат (Чукотка, Фиджи), делится на две части по краям карты. */
+    fun cutDateLine(r: FloatArray): List<FloatArray> {
+        val n = r.size / 2
+        if ((0 until n).none { kotlin.math.abs(r[(it + 1) % n * 2] - r[it * 2]) > 180 }) return listOf(r)
+        val lon = FloatArray(n); lon[0] = r[0]
+        for (i in 1 until n) { var d = r[i * 2] - r[i * 2 - 2]; if (d > 180) d -= 360 else if (d < -180) d += 360; lon[i] = lon[i - 1] + d }
+        val edge = if (lon.max() > 180) 180f else -180f
+        fun side(keep: (Float) -> Boolean, shift: Float): FloatArray {
+            val out = ArrayList<Float>()
+            for (i in 0 until n) {
+                val j = (i + 1) % n; val x = lon[i]; val y = r[i * 2 + 1]
+                if (keep(x)) { out += x + shift; out += y }
+                if (keep(x) != keep(lon[j])) { out += edge + shift; out += y + (r[j * 2 + 1] - y) * (edge - x) / (lon[j] - x) }
+            }
+            return out.toFloatArray()
+        }
+        val inside = if (edge > 0) side({ it <= edge }, 0f) else side({ it >= edge }, 0f)
+        val beyond = if (edge > 0) side({ it > edge }, -360f) else side({ it < edge }, 360f)
+        return listOf(inside, beyond).filter { it.size >= 6 }
+    }
+
     /** Контуры стран: плоские массивы долгота, широта. */
     val shapes: Map<String, List<FloatArray>> by lazy {
         Res.rows("map.txt", '|').associate { r ->
-            r[0] to r[1].split(';').map { p ->
+            r[0] to r[1].split(';').flatMap { p ->
                 val pts = p.trim().split(' ')
-                FloatArray(pts.size * 2) { k -> pts[k / 2].split(',')[k % 2].toFloat() / 10f }
+                cutDateLine(FloatArray(pts.size * 2) { k -> pts[k / 2].split(',')[k % 2].toFloat() / 10f })
             }
         }
     }

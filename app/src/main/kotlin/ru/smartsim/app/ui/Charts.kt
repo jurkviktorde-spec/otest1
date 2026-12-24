@@ -75,7 +75,7 @@ fun Chart(l: List<Ser>, kind: Plot, m: Modifier = Modifier, h: Dp = 190.dp, zero
     val low = if (zero || kind != Plot.LINE) min(0.0, data.minOf { s -> s.pts.minOf { it.second } }) else data.minOf { s -> s.pts.minOf { it.second } }.let { it - (tops - it) * .12 }
     val top = if (tops - low < 1e-12) low + 1 else low + (tops - low) * 1.06
     Column(m.fillMaxWidth()) {
-        Legend(data.map { Triple(it.name, it.color, fmt(at(it, i))) }, x(base[i].first))
+        Legend(data.map { Triple(it.name, it.color, if (base[i].first > it.pts.last().first + span * .02 && kind == Plot.LINE) "" else fmt(at(it, i))) }, x(base[i].first))
         Canvas(
             Modifier.fillMaxWidth().height(h).semantics { contentDescription = "График. " + data.joinToString { "${it.name}: ${fmt(at(it, i))}" } }.pointerInput(Unit) {
                 awaitEachGesture {
@@ -97,7 +97,7 @@ fun Chart(l: List<Ser>, kind: Plot, m: Modifier = Modifier, h: Dp = 190.dp, zero
                     if (kind == Plot.AREA || data.size == 1) { val f = Path().apply { addPath(q); lineTo(px(s.pts.last().first), hh); lineTo(px(s.pts.first().first), hh); close() }; drawPath(f, Brush.verticalGradient(listOf(s.color.copy(alpha = .30f), s.color.copy(alpha = 0f)))) }
                     drawPath(q, s.color, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
             }
-            if (kind != Plot.BARS && k.value >= .99f) { val xx = px(base[i].first).coerceIn(5.dp.toPx(), w - 5.dp.toPx()); if (pick >= 0) drawLine(p.ink.copy(alpha = .35f), Offset(xx, 0f), Offset(xx, hh), 1.2.dp.toPx()); if (kind != Plot.STACK) for (s in data) { val o = Offset(xx, py(at(s, i))); drawCircle(p.bg, 6.dp.toPx(), o); drawCircle(s.color, 4.dp.toPx(), o) } }
+            if (kind != Plot.BARS && k.value >= .99f) { val xx = px(base[i].first).coerceIn(5.dp.toPx(), w - 5.dp.toPx()); if (pick >= 0) drawLine(p.ink.copy(alpha = .35f), Offset(xx, 0f), Offset(xx, hh), 1.2.dp.toPx()); if (kind != Plot.STACK) for (s in data) if (base[i].first <= s.pts.last().first + span * .02) { val o = Offset(xx, py(at(s, i))); drawCircle(p.bg, 6.dp.toPx(), o); drawCircle(s.color, 4.dp.toPx(), o) } }
         }
         Row(Modifier.fillMaxWidth().padding(top = 5.dp), Arrangement.SpaceBetween) { Txt(x(x0), Ty.tiny, p.faint); if (span > 0) Txt(x(base[base.size / 2].first), Ty.tiny, p.faint); Txt(x(x1), Ty.tiny, p.faint) }
     }

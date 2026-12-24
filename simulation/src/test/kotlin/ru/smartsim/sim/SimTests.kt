@@ -350,7 +350,7 @@ class SimTests {
     }
 
     @Test fun `версии выходят семьёй и делят покупателей`() {
-        fun sold(v: List<String>): Pair<Long, List<Model>> { val e = T.samsung(21); val d = T.draft(e, "Семья 1", 4, 549.0).copy(variants = v); val m = T.launch(e, d); e.advance(e.w.t + 20 * DAY); T.check(e); val l = e.w.models.filter { it.byPlayer }; assertEquals(m.release, l.last().release); return l.sumOf { Stats.soldTotal(e, it) } to l }
+        fun sold(v: List<String>): Pair<Long, List<Model>> { val e = T.samsung(21); val d = T.draft(e, "Семья 1", 4, 549.0).copy(variants = v); val m = T.launch(e, d); e.advance(e.w.t + 20 * DAY); T.check(e); val l = e.w.models.filter { it.byPlayer }; assertEquals(m.release, l.last().release); return l.sumOf { Stats.soldTotal(e, it, Stats.now(e)) } to l }
         val (one, _) = sold(emptyList()); val (many, l) = sold(listOf("Lite", "Pro", "Память"))
         println("одна модель ${Fmt.short(one)}, семья ${Fmt.short(many)}: " + l.joinToString { "${it.name} ${it.price.toInt()}$ пресса ${it.press}" })
         assertEquals(4, l.size); assertTrue(many > one); assertTrue("семья не умножает продажи вчетверо", many < one * 2.6)
@@ -362,6 +362,24 @@ class SimTests {
         val n = e.w.models.size; val r = e.w.ready.last(); assertTrue(Studio.announce(e, r, Studio.features(e, r.draft).take(3).map { it.first }, 2, 7) == null)
         e.advance(e.w.t + 6 * DAY); assertTrue(e.w.models.drop(n).none { it.name == "Позже 1" })
         val back = Engine(SaveCodec.decode(SaveCodec.encode(e.w))); back.advance(back.w.t + 2 * DAY); val m = back.w.models.first { it.name == "Позже 1" }; assertTrue(m.preorders > 0 && m.onSale); assertTrue(back.w.ready.isEmpty()); T.check(back)
+    }
+
+    @Test fun `наказание за отключение приходит дважды, а не каждые три часа`() {
+        fun share(e: Engine) = Stats.marketShare(e, 7).first { it.first == 0 }.second
+        val small = T.samsung(7, 10); val was = share(small); val news = small.w.news.size; Control.act(small, Act("off", Target(model = 5, percent = 10))); small.advance(small.w.t + 25 * DAY)
+        val big = T.samsung(7, 10); Control.act(big, Act("off", Target(brand = 0, percent = 100))); big.advance(big.w.t + 25 * DAY)
+        println("доля была ${Fmt.pct(was)}, после 10% одной модели ${Fmt.pct(share(small))}, после отключения всей марки ${Fmt.pct(share(big))}")
+        assertTrue(small.w.news.drop(news).count { "отключ" in it.title.lowercase() || "погас" in it.title.lowercase() } <= 3)
+        assertTrue(share(small) > was * .6); assertTrue(share(small) < was); assertTrue(share(big) < was * .35); T.check(small); T.check(big)
+    }
+
+    @Test fun `контуры стран не перечёркивают карту`() {
+        for ((c, l) in Catalog.shapes) for (r in l) for (i in 0 until r.size / 2) { assertTrue(c, r[i * 2] in -180.01f..180.01f); if (i > 0) assertTrue("$c: ${r[i * 2 - 2]} -> ${r[i * 2]}", abs(r[i * 2] - r[i * 2 - 2]) < 180) }
+        assertTrue(Catalog.shapes.getValue("RU").any { r -> r.indices.all { it % 2 == 1 || r[it] < -165 } })
+    }
+
+    @Test fun `цель не просит обогнать самого себя`() {
+        val e = Engine.create(3); for (k in listOf("samsung", "apple", "xiaomi")) { Game.takeBrand(e, e.w.brands.first { it.key == k }.id); assertTrue(e.w.goals.none { it.id.startsWith("beat") && (it.a == e.w.player || e.me!!.name in it.title) }) }
     }
 
     @Test fun `деньги ничего не запрещают`() {

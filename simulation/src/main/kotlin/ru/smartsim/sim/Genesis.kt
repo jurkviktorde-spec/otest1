@@ -58,7 +58,7 @@ internal object Genesis {
                 x.base = ship[i].map { v -> v / q3 }.toDoubleArray()
                 x.pull = DoubleArray(nC) { 1.0 }
                 val per = max(2000.0, b.q3 * 1e6 / 90 * 1.45 / b.factories.size)
-                b.factories.forEachIndexed { k, f -> x.factories += Factory(f, k == 0, (per * (if (k == 0) 1.25 else 0.9)).toLong(), 0.35 + 0.5 * Rnd.u(seed, 11, i.toLong(), k.toLong()), if (k == 0) 0.0 else 1.5) }
+                b.factories.forEachIndexed { k, f -> x.factories += Factory(f, k == 0 || f.startsWith(b.name), (per * (if (k == 0) 1.25 else 0.9)).toLong(), 0.35 + 0.5 * Rnd.u(seed, 11, i.toLong(), k.toLong()), if (k == 0) 0.0 else 1.5) }
                 x.look = ShellStyle(wall = i % 8, icon = i % 5, accent = b.color, font = i % 4, clock = i % 4, panel = i % 3)
                 x.trust = 60 + b.rep * 0.3
             }

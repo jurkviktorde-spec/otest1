@@ -190,7 +190,7 @@ class Own(
 @Serializable data class Settings(val crises: Int = 1, val rivals: Int = 1, val demand: Int = 1, val events: Boolean = true, val allBrands: Boolean = true, val autoStop: Boolean = true, val autoStopAt: Double = 2.0, val autoFixPatch: Boolean = false, val autoReprint: Boolean = false)
 
 @Serializable class Flow(val from: Int, val to: Int, var n: Double)
-@Serializable class Goal(val id: String, val title: String, val text: String, var done: Long = 0, var on: Boolean = false, val a: Int = 0, val b: Int = 0, val x: Double = 0.0)
+@Serializable class Goal(val id: String, var title: String, var text: String, var done: Long = 0, var on: Boolean = false, var a: Int = 0, val b: Int = 0, val x: Double = 0.0)
 
 /** План дня: base отгружено к моменту t0, plan будет к концу суток, done уже учтено в мире. */
 @Serializable

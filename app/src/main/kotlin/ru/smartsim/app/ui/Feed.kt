@@ -63,7 +63,7 @@ fun NewsArt(n: News, pic: Pic?, m: Modifier) {
             else -> for (i in 0..3) drawCircle(Color.White.copy(alpha = .05f), (36 + i * 26) * u, Offset(size.width * (if (h % 2 == 0) .72f else .3f), size.height * .55f))
         }
         if (pic != null) { val hh = size.height * 1.28f; val ww = hh * pic.spec.w / pic.spec.h; val cx = size.width * (if (rub == 3) .5f else if (h % 2 == 0) .72f else .30f); val r = Rect(cx - ww / 2, size.height * .14f, cx + ww / 2, size.height * .14f + hh); rotate(if (h % 2 == 0) 9f else -9f, r.center) { with(PhoneArt) { shadow(r, u * .8f); if (rub == 3 || h % 3 == 0) front(pic.spec, pic.body, r, pic.wall, rgb(pic.accent)) else back(pic.spec, pic.body, pic.brand, r) }; if (rub == 3) FaultFx.draw(this, if (n.kind == "badupdate") "badupd" else "crack", PhoneArt.screen(pic.spec, r), .3f, h) } }
-        else icon(when (rub) { 1 -> "phone"; 2 -> "update"; 3 -> "wrench"; 4 -> "chart"; else -> "globe" }, Color.White, size.width * .22f - 26 * u, size.height / 2 - 26 * u, 52 * u, 1.1f)
+        else icon(when (rub) { 1 -> "phone"; 2 -> "update"; 3 -> "wrench"; 4 -> "chart"; else -> when (n.kind) { "off_own", "off_foreign", "back_on" -> "off"; "lawsuit", "ban" -> "info"; "wipe" -> "wipe"; "lock" -> "lock"; "new_brand", "revive" -> "star"; "boss" -> "contacts"; else -> "globe" } }, Color.White, size.width * .22f - 26 * u, size.height / 2 - 26 * u, 52 * u, 1.1f)
     }
 }
 

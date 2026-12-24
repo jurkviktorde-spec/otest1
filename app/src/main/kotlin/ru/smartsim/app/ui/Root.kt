@@ -89,9 +89,9 @@ class UndoBar { var id by mutableStateOf(-1); var text by mutableStateOf(""); va
 val LocalUndo = compositionLocalOf { UndoBar() }
 
 @Composable
-fun Root() {
+fun Root(nav: Nav = remember { Nav() }) {
     val phase by core.phase.collectAsState()
-    val nav = remember { Nav() }; val sh = remember { Sheets() }; val undo = remember { UndoBar() }
+    val sh = remember { Sheets() }; val undo = remember { UndoBar() }
     val me = live(phase, 3) { e -> e.me?.let { Me(it.id, it.name, it.color, it.logo, it.custom) } ?: Me(-1, "", 0x1D6B5C, "", false) }
     val jump by MainActivity.jump.collectAsState()
     LaunchedEffect(jump, phase) { val j = jump ?: return@LaunchedEffect; if (phase == Phase.PLAY) { sh.hide(); follow(nav, j.first, j.second); MainActivity.jump.value = null } }

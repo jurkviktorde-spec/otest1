@@ -49,7 +49,8 @@ object PhoneArt {
     }
 
     fun DrawScope.shadow(r: Rect, k: Float) {
-        for (i in 0..7) { val g = i * 1.05f * k; rrect(Color.Black.copy(alpha = 0.034f), Rect(r.left - g * .8f, r.top + 1.5f * k, r.right + g * .8f, r.bottom + 1.2f * k + g * 1.1f), 11f * k + g) }
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(66, 0, 0, 0); maskFilter = android.graphics.BlurMaskFilter((3.6f * k).coerceAtLeast(.5f), android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        drawContext.canvas.nativeCanvas.drawRoundRect(r.left + .4f * k, r.top + 3f * k, r.right - .4f * k, r.bottom + 2.6f * k, 11f * k, 11f * k, p)
     }
 
     private fun frameColor(s: PhoneSpec, body: Color) = when (s.frame) { "st" -> mix(body, Color(0xFFD9DCDF), 0.75f); "ti" -> mix(body, Color(0xFF9D978F), 0.72f); "pl" -> body.down(0.12f); else -> mix(body, Color(0xFFB9BEC3), 0.35f) }

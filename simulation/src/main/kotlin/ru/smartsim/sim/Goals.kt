@@ -36,6 +36,15 @@ object Goals {
         w.goals += l.mapIndexed { i, g -> Goal("${g.id}$i", g.title, g.text, on = i in setOf(0, 1, 4), a = g.a, b = g.b, x = g.x) }
     }
 
+    /** Обгонять самого себя нельзя: при смене марки соперник в цели меняется. */
+    fun retarget(w: World) {
+        val apple = w.brands.first { it.key == "apple" }; val samsung = w.brands.first { it.key == "samsung" }
+        for (g in w.goals) if (g.id.startsWith("beat") && g.done == 0L && g.a == w.player) {
+            val x = if (w.player == apple.id) samsung else apple
+            g.a = x.id; g.title = "Обгони ${x.name} в " + g.title.substringAfterLast(" в "); g.text = "Продавай в стране больше, чем ${x.name}"
+        }
+    }
+
     /** Насколько близко к цели, 0..1. */
     fun progress(e: Engine, g: Goal): Double {
         val w = e.w
@@ -47,7 +56,7 @@ object Goals {
             "press" -> (ms.maxOfOrNull { it.press } ?: 0) / g.x
             "cheap" -> ms.filter { it.price <= g.x && it.price * (1 - Bal.d("channelMargin")) > e.costOf(it) }.maxOfOrNull { sold(it) / 1e5 } ?: 0.0
             "sold" -> (ms.maxOfOrNull { sold(it) } ?: 0.0) / g.x
-            "beat" -> { var me = 0.0; var he = 0.0; for (r in w.plan) { val k = w.models[r.model].brand; if (k == b.id) me += r.plan[g.b]; if (k == g.a) he += r.plan[g.b] }; if (b.id == g.a) 1.0 else if (he <= 0) 0.0 else (me / he).let { if (it > 1) 1.0 else it * 0.99 } }
+            "beat" -> { var me = 0.0; var he = 0.0; for (r in w.plan) { val k = w.models[r.model].brand; if (k == b.id) me += r.plan[g.b]; if (k == g.a) he += r.plan[g.b] }; if (b.id == g.a || he <= 0) 0.0 else (me / he).let { if (it > 1) 1.0 else it * 0.99 } }
             "share" -> Stats.now(e).let { if (it.total > 0) it.brandDay[b.id].toDouble() / it.total / g.x else 0.0 }
             "support" -> b.support / g.x
             "os" -> (w.vers.filter { it.brand == b.id && it.custom && it.minor == 0 }.maxOfOrNull { it.press } ?: 0) / g.x

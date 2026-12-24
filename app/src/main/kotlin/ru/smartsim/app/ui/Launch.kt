@@ -59,7 +59,7 @@ fun Dev(id: Int) {
                 part(3) { q -> val y = r.top + r.height * .42f + (1 - q) * size.height; drawRoundRect(Color(0xFF24282C), Offset(r.left + 9 * u, y), Size(r.width - 18 * u, r.height * .40f), CornerRadius(4 * u)); drawRoundRect(rgb(pic.accent), Offset(r.left + 13 * u, y + 5 * u), Size((r.width - 26 * u) * ((k * 6 - 3.4f) / 1.5f).coerceIn(.06f, 1f), 4 * u), CornerRadius(2 * u)) }
                 part(4) { q -> val rr = Rect(r.left + (1 - q) * size.width, r.top, r.right + (1 - q) * size.width, r.bottom); with(PhoneArt) { front(s, pic.body, rr, pic.wall, rgb(pic.accent), face = k > .92f) } }
             }
-            Column(pad.padding(top = 14.dp)) { AnimatedContent(steps[st], label = "s") { Txt(it, Ty.title) }; Spacer(Modifier.height(12.dp)); Bar(k, h = 10.dp) }
+            Column(pad.padding(top = 14.dp)) { AnimatedContent(steps[st], label = "s") { Txt(it, Ty.title) }; Spacer(Modifier.height(12.dp)); Bar(k, h = 10.dp); if (j != null) Txt("Ещё ${Fmt.dur((j.end - t).coerceAtLeast(0))}", c = p.dim, m = Modifier.padding(top = 10.dp)) }
         }
     }
 }

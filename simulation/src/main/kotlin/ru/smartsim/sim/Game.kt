@@ -14,6 +14,7 @@ object Game {
         val w = e.w; if (w.player == id) return
         val b = w.brands[id]
         w.player = id; b.switchedAt = w.t; b.visited = true
+        Goals.retarget(w)
         if (b.exited) { b.exited = false; b.pull = DoubleArray(Catalog.nC) { max(b.pull.getOrElse(it) { 0.0 } * 0.3, 0.03) }; News0.add(e, "revive", id, big = true) }
         else News0.add(e, "boss", id)
         // Склады у бренда уже есть, директор по производству помогает с первого дня

@@ -99,6 +99,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -117,7 +119,9 @@ val LocalScreen = compositionLocalOf<Any> { "root" }
 @Suppress("UNCHECKED_CAST")
 @Composable
 fun <T : Any> live(key: Any? = Unit, every: Int = 1, f: (Engine) -> T?): T? {
-    val id = listOf(LocalScreen.current, currentCompositeKeyHashCode, key)
+    // Ветка заводит собственную группу: иначе два снимка на одном экране получили бы один ключ
+    val place = if (every > 0) currentCompositeKeyHashCode else 0L
+    val id = listOf(LocalScreen.current, place, key)
     val st = remember(id) { mutableStateOf(core.cache[id] as T?) }
     val fn by rememberUpdatedState(f)
     LaunchedEffect(id) {
@@ -142,7 +146,7 @@ fun Count(v: Double, st: TextStyle = Ty.big, c: Color = Color.Unspecified, m: Mo
         from = shown; val t0 = withFrameNanos { it }; var k = 0f
         while (k < 1f) { val t = withFrameNanos { it }; k = ((t - t0) / 650e6f).coerceAtMost(1f); shown = from + (v - from) * FastOutSlowInEasing.transform(k) }
     }
-    Txt(f(shown), st, c, m, lines)
+    if (lines == 1) Fit(f(shown), st, if (c == Color.Unspecified) pal.ink else c, m) else Txt(f(shown), st, c, m, lines)
 }
 
 /** Живой счётчик: между секундными снимками число бежит само. */
@@ -205,7 +209,12 @@ fun Chip(text: String, on: Boolean, m: Modifier = Modifier, ico: String? = null,
 /** Ряд вариантов с прокруткой. */
 @Composable
 fun Chips(items: List<String>, sel: Int, m: Modifier = Modifier, pad: Dp = 20.dp, dot: ((Int) -> Color?)? = null, onPick: (Int) -> Unit) =
-    Row(m.horizontalScroll(rememberScrollState()).padding(horizontal = pad), Arrangement.spacedBy(8.dp)) { items.forEachIndexed { i, s -> Chip(s, i == sel, dot = dot?.invoke(i)) { onPick(i) } } }
+    androidx.compose.foundation.layout.BoxWithConstraints(m) {
+        val sc = rememberScrollState(); val at = remember(items.size) { FloatArray(items.size + 1) }; val w = constraints.maxWidth
+        // Выбранная кнопка всегда на виду
+        LaunchedEffect(sel, sc.maxValue) { val x = at.getOrElse(sel) { 0f }; if (sel >= 0 && sc.maxValue in 1 until Int.MAX_VALUE && (x < sc.value || x > sc.value + w * .7f)) sc.animateScrollTo((x - w * .3f).toInt().coerceAtLeast(0)) }
+        Row(Modifier.horizontalScroll(sc).padding(horizontal = pad), Arrangement.spacedBy(8.dp)) { items.forEachIndexed { i, s -> Box(Modifier.onPlaced { if (i < at.size) at[i] = it.positionInParent().x }) { Chip(s, i == sel, dot = dot?.invoke(i)) { onPick(i) } } } }
+    }
 
 @Composable
 fun Seg(items: List<String>, sel: Int, m: Modifier = Modifier, onPick: (Int) -> Unit) {
@@ -214,7 +223,7 @@ fun Seg(items: List<String>, sel: Int, m: Modifier = Modifier, onPick: (Int) -> 
         val w = maxWidth / items.size
         val x by animateDpAsState(w * sel, spring(stiffness = 500f, dampingRatio = 0.8f), label = "seg")
         Box(Modifier.offset { IntOffset(x.roundToPx(), 0) }.width(w).height(38.dp).clip(RoundedCornerShape(12.dp)).background(p.sheet))
-        Row { items.forEachIndexed { i, s -> Box(Modifier.width(w).heightIn(min = 38.dp).tap { onPick(i) }, Alignment.Center) { Txt(s, Ty.small.copy(fontWeight = Ty.head.fontWeight), if (i == sel) p.ink else p.dim, lines = 1, align = TextAlign.Center) } } }
+        Row { items.forEachIndexed { i, s -> Box(Modifier.width(w).heightIn(min = 38.dp).tap { onPick(i) }, Alignment.Center) { Fit(s, Ty.small.copy(fontWeight = Ty.head.fontWeight), if (i == sel) p.ink else p.dim, Modifier.padding(horizontal = 5.dp), TextAlign.Center) } } }
     }
 }
 
@@ -279,7 +288,7 @@ fun Bar(k: Float, c: Color = pal.accent, m: Modifier = Modifier, h: Dp = 8.dp) {
 
 @Composable
 fun Stars(v: Float, m: Modifier = Modifier, s: Dp = 15.dp, c: Color = Color(0xFFF2A81D)) {
-    val off = pal.raise
+    val off = if (c == Color.White) c.copy(alpha = .3f) else pal.raise
     Canvas(m.size(s * 5.6f, s).semantics { contentDescription = "${Fmt.num(v.toDouble())} из 5" }) {
         val w = size.height
         for (i in 0..4) {
@@ -403,7 +412,11 @@ fun Empty(ico: String, title: String, text: String, m: Modifier = Modifier) = Co
 
 /** Две-три цифры в ряд без рамок. */
 @Composable
-fun Facts(vararg l: Pair<String, String>, m: Modifier = Modifier) = Row(m.fillMaxWidth(), Arrangement.spacedBy(14.dp)) { for ((a, b) in l) Column(Modifier.weight(1f)) { Txt(a, Ty.title, lines = 1); Txt(b, Ty.small, pal.dim, lines = 2) } }
+fun Fit(s: String, st: TextStyle, c: Color = pal.ink, m: Modifier = Modifier, align: TextAlign? = null) =
+    BasicText(s, m, st.copy(color = c, textAlign = align ?: TextAlign.Unspecified), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(st.fontSize * .55f, st.fontSize, androidx.compose.ui.unit.TextUnit(.5f, androidx.compose.ui.unit.TextUnitType.Sp)))
+
+@Composable
+fun Facts(vararg l: Pair<String, String>, m: Modifier = Modifier) = Row(m.fillMaxWidth(), Arrangement.spacedBy(14.dp)) { for ((a, b) in l) Column(Modifier.weight(1f)) { Fit(a, Ty.title); Txt(b, Ty.small, pal.dim, lines = 2) } }
 
 val pad = Modifier.padding(horizontal = 20.dp)
 fun Modifier.fillH(k: Float) = this.fillMaxHeight(k)
