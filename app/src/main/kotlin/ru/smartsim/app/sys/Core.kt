@@ -139,7 +139,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
             if (phase.value == Phase.LOADING) return@launch
             if (waking.value == null) withContext(sim) { engine.advance(clock()); Game.seen(engine); engine.rev++ }
             write()
-            Alarms.plan(this@Core)
+            PlanJob.ask(app)
         }
     }
 

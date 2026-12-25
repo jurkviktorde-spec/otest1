@@ -5,12 +5,18 @@ import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobParameters
+import android.app.job.JobScheduler
+import android.app.job.JobService
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.smartsim.app.MainActivity
 import ru.smartsim.app.R
@@ -24,7 +30,7 @@ import java.time.ZoneId
 /** Уведомления о мире, который живёт при закрытой игре. Будущее посчитано заранее и лежит в настройках, поэтому переживает перезагрузку. */
 object Alarms {
     private const val MAIN = "world"; private const val CALM = "calm"
-    const val FIRE = "ru.smartsim.app.FIRE"; const val STOP = "ru.smartsim.app.STOP"; const val REPLAN = "ru.smartsim.app.REPLAN"
+    const val FIRE = "ru.smartsim.app.FIRE"; const val LATE = "ru.smartsim.app.LATE"; const val STOP = "ru.smartsim.app.STOP"; const val REPLAN = "ru.smartsim.app.REPLAN"
     private const val HORIZON = 48
 
     data class Item(val id: Int, val t: Long, val level: Int, val title: String, val text: String, val action: String, val arg: Int, val kind: String) {
@@ -66,14 +72,18 @@ object Alarms {
     private fun manager(x: Context) = x.getSystemService(AlarmManager::class.java)
     private fun pending(x: Context, action: String) = PendingIntent.getBroadcast(x, action.hashCode(), Intent(x, WorldReceiver::class.java).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
+    private fun stop(x: Context) { manager(x).cancel(pending(x, FIRE)); manager(x).cancel(pending(x, LATE)) }
+
     /** Поставить будильник на ближайшее событие из записанного плана. */
     fun arm(x: Context, p: Prefs) {
-        val next = parse(p.plan).firstOrNull() ?: return manager(x).cancel(pending(x, FIRE))
-        manager(x).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.t, pending(x, FIRE))
+        val next = parse(p.plan).firstOrNull() ?: return stop(x)
+        // Первый приходит в пределах десяти минут. Второй страхует: в глубоком сне Android первый может придержать.
+        manager(x).setWindow(AlarmManager.RTC_WAKEUP, next.t, 10 * 60_000L, pending(x, FIRE))
+        manager(x).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.t + 10 * 60_000L, pending(x, LATE))
     }
 
     /** Игра открыта: всё важное видно в ней самой. */
-    fun clear(c: Core) { c.prefs.plan = ""; manager(c.app).cancel(pending(c.app, FIRE)); manager(c.app).cancel(pending(c.app, REPLAN)) }
+    fun clear(c: Core) { c.prefs.plan = ""; stop(c.app); manager(c.app).cancel(pending(c.app, REPLAN)) }
     fun wipe(c: Core) { clear(c); c.app.getSystemService(NotificationManager::class.java).cancelAll() }
 
     /** Показать всё, чему пришло время, и завести следующий. */
@@ -111,10 +121,10 @@ class WorldReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val c = core
         when (intent.action) {
-            Alarms.FIRE -> if (!c.visible) Alarms.fire(c.app, c.prefs, c.now())
+            Alarms.FIRE, Alarms.LATE -> if (!c.visible) Alarms.fire(c.app, c.prefs, c.now())
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Alarms.REPLAN -> if (!c.visible) {
-                if (intent.action == Intent.ACTION_BOOT_COMPLETED) Alarms.arm(c.app, c.prefs)
-                val r = goAsync(); c.scope.launch { try { c.act { }; c.flush(); Alarms.plan(c) } finally { r.finish() } }
+                Alarms.arm(c.app, c.prefs) // записанный план заводится сразу, новый посчитает фоновая работа
+                PlanJob.ask(c.app)
             }
             Alarms.STOP -> {
                 val id = intent.getIntExtra("arg", -1); val note = intent.getIntExtra("note", 0); val r = goAsync()
@@ -132,10 +142,25 @@ class WorldReceiver : BroadcastReceiver() {
                         }
                         c.flush()
                         Alarms.show(c.app, c.prefs, Alarms.Item(note, c.now(), 2, "Готово", text, "rollout", id, "done"), result = true)
-                        if (!c.visible) Alarms.plan(c)
+                        if (!c.visible) PlanJob.ask(c.app)
                     } finally { r.finish() }
                 }
             }
         }
+    }
+}
+
+/** Доводит мир до сегодняшнего дня и строит план уведомлений. Приёмнику событий Android даёт секунды, фоновой работе минуты. */
+class PlanJob : JobService() {
+    private var work: Job? = null
+    override fun onStartJob(p: JobParameters): Boolean {
+        val c = core
+        work = c.scope.launch { try { if (!c.visible) { c.act { }; c.flush(); Alarms.plan(c) } } finally { jobFinished(p, false) } }
+        return true
+    }
+    override fun onStopJob(p: JobParameters): Boolean { work?.cancel(); return !core.visible }
+
+    companion object {
+        fun ask(x: Context) { x.getSystemService(JobScheduler::class.java).schedule(JobInfo.Builder(1, ComponentName(x, PlanJob::class.java)).setOverrideDeadline(0).build()) }
     }
 }

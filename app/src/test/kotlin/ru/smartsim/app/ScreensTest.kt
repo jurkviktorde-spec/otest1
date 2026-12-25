@@ -92,6 +92,16 @@ abstract class ScreensBase {
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xhdpi")
 class ScreensTest : ScreensBase() {
+    /** Стрелка «Назад» в испытаниях возвращает к конструктору, а не выбрасывает черновик. */
+    @Test fun backKeepsDraft() {
+        world(); val nav = Nav(); rule.mainClock.autoAdvance = false; rule.setContent { Root(nav) }; settle(20)
+        rule.runOnUiThread { nav.go("make") }; settle()
+        fun tap(t: String) { rule.onAllNodes(hasClickAction() and (hasText(t) or hasAnyDescendant(hasText(t)) or hasContentDescription(t))).onFirst().performSemanticsAction(SemanticsActions.OnClick); settle() }
+        tap("Собрать за меня"); tap("Испытать прототип"); if (rule.onAllNodesWithText("Пропустить").fetchSemanticsNodes().isNotEmpty()) tap("Пропустить")
+        tap("Всё нравится, дальше"); rule.onNodeWithText("Последние штрихи").assertExists()
+        tap("Назад"); rule.onNodeWithText("Испытания").assertExists(); tap("Назад"); rule.onNodeWithText("Испытать прототип").assertExists()
+    }
+
     @Test fun allScreensOpen() {
         cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }
         cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }

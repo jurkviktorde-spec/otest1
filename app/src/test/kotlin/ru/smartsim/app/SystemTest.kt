@@ -55,6 +55,10 @@ class SystemTest {
         val real = runBlocking { c.act { x -> x.w.notices.map { it.title to it.text } } }; assertTrue("$last", (last.title to last.text) in real)
         WorldReceiver().onReceive(ctx, Intent(Alarms.FIRE)); assertTrue(shadowOf(nm).size() > 0)
         assertTrue(Alarms.parse(c.prefs.plan).none { it.t <= now })
+        // Перезагрузка: записанный план заводится сразу, новый поручается фоновой работе
+        WorldReceiver().onReceive(ctx, Intent(Intent.ACTION_BOOT_COMPLETED))
+        assertEquals(1, ctx.getSystemService(android.app.job.JobScheduler::class.java).allPendingJobs.size)
+        Alarms.parse(c.prefs.plan).firstOrNull()?.let { f -> assertTrue(am.scheduledAlarms.any { it.triggerAtMs == f.t }) }
         // Кнопка «Остановить раздачу»
         val id = runBlocking { c.act { x -> val j = Studio.start(x, x.w.player, UpdateDraft("app", "Проверка", listOf(0), emptyList(), Target(brand = x.w.player), 1, true)); j.end } }; now = id + 60_000
         val ro = runBlocking { c.act { x -> x.w.rollouts.last().also { check(it.state == Software.RUN) }.id } }

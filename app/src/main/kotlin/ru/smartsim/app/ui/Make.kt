@@ -255,7 +255,7 @@ private fun Trials(b: MakeBase, d: Draft, set: (Draft) -> Unit, back: () -> Unit
     val i = if (at < l.size) at else show
     LaunchedEffect(at) { if (at >= l.size) { if (d.tested < 6) set(d.copy(tested = 6)); return@LaunchedEffect }; k.snapTo(0f); k.animateTo(1f, tween(if (calm) 60 else 1500, easing = LinearEasing)); core.sound.play(if (l[at].id == "drop" && l[at].score < 45) Sfx.CRACK else if (l[at].score >= 45) Sfx.POP else Sfx.BAD); delay(if (calm) 60 else 380); show = at; at++ }
     LaunchedEffect(show) { if (at >= l.size) { k.snapTo(0f); k.animateTo(1f, tween(if (calm) 60 else 1500, easing = LinearEasing)) } }
-    Page("Испытания", d.name, main = { if (at < l.size) MainButton("Пропустить") { at = l.size } else MainButton("Всё нравится, дальше") { next() } }, actions = { IcoBtn("wrench", "Назад в конструктор") { back() } }) {
+    Page("Испытания", d.name, main = { if (at < l.size) MainButton("Пропустить") { at = l.size } else MainButton("Всё нравится, дальше") { next() } }, onBack = back) {
         item { Canvas(Modifier.fillMaxWidth().height(280.dp).background(p.stage)) { trial(l[i].id, k.value, l[i].score, pic, p) }
             Column(pad.padding(top = 16.dp)) { Txt(l[i].name, Ty.title); Txt(if (at < l.size && k.value < .95f) "Проверяем" else l[i].verdict, c = p.dim) } }
         items(l.size) { n -> val x = l[n]; val c = if (x.score >= 70) p.good else if (x.score >= 45) p.warn else p.bad
@@ -288,7 +288,7 @@ private fun DrawScope.trial(id: String, k: Float, score: Int, pic: Pic, p: Pal) 
 private fun PlanStep(b: MakeBase, d: Draft, set: (Draft) -> Unit, back: () -> Unit, go: () -> Unit) {
     val p = pal; val sh = sheets; val ev = remember(d.spec) { Evaluator.eval(d.spec, 1 + (b.dram - 1) * Engine.BOM_MEM, 1 + (b.nand - 1) * Engine.BOM_MEM) }; val sum = d.attention.sum()
     val runs = listOf(100_000L, 300_000L, 1_000_000L, 3_000_000L, 10_000_000L)
-    Page("Последние штрихи", main = { MainButton("Разработать и собрать", ico = "factory", enabled = d.name.isNotBlank()) { go() } }, actions = { IcoBtn("back", "К испытаниям") { back() } }) {
+    Page("Последние штрихи", main = { MainButton("Разработать и собрать", ico = "factory", enabled = d.name.isNotBlank()) { go() } }, onBack = back) {
         item { Row(pad, verticalAlignment = Alignment.CenterVertically) { Thumb(Pic(d.spec, b.brand.name, 0, 0, b.brand.color), 108.dp); Spacer(Modifier.width(16.dp)); Column { Txt("Как назовём", Ty.small, p.dim); Spacer(Modifier.height(6.dp)); Field(d.name, "Имя телефона", max = 28) { set(d.copy(name = it)) } } } }
         item {
             Section("Внимание команды"); Txt("Силы одни на всех: прибавил в одном, убавилось в другом.", Ty.small, p.dim, pad)

@@ -359,12 +359,12 @@ fun BoxScope.SheetHost(s: Sheets) {
 // ---------- страница ----------
 /** Экран: заголовок, содержимое и одна главная кнопка под большим пальцем. */
 @Composable
-fun Page(title: String, sub: String? = null, state: LazyListState = rememberLazyListState(), back: Boolean = true, actions: @Composable RowScope.() -> Unit = {}, main: (@Composable () -> Unit)? = null, bg: Color = pal.bg, content: LazyListScope.() -> Unit) {
+fun Page(title: String, sub: String? = null, state: LazyListState = rememberLazyListState(), back: Boolean = true, actions: @Composable RowScope.() -> Unit = {}, onBack: (() -> Unit)? = null, main: (@Composable () -> Unit)? = null, bg: Color = pal.bg, content: LazyListScope.() -> Unit) {
     val nav = nav; val p = pal
     Box(Modifier.fillMaxSize().background(bg), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 680.dp).fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = if (back) 6.dp else 20.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (back) IcoBtn("back", "Назад") { nav.back() }
+                if (back) IcoBtn("back", "Назад") { onBack?.invoke() ?: nav.back() }
                 Column(Modifier.weight(1f).padding(start = if (back) 4.dp else 0.dp)) { Txt(title, Ty.title, lines = 1); if (sub != null) Txt(sub, Ty.small, p.dim, lines = 1) }
                 actions()
             }
