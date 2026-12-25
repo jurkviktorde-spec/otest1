@@ -56,20 +56,36 @@ object Press {
         return Math.round(76.5 + rel * 0.95 + abs + soft + fresh + noise - bug - issues).toInt().coerceIn(18, 98)
     }
 
-    fun reasons(e: Engine, m: Model): Pair<List<String>, List<String>> {
+    private val topics = listOf("screen", "speed", "camera", "battery", "body", "link")
+    private val plus = mapOf("screen" to "Экран лучше соседей по цене", "speed" to "Быстрее конкурентов", "camera" to "Снимает лучше своей цены", "battery" to "Держит заряд дольше других", "body" to "Приятно держать в руке", "link" to "Уверенная связь и звук", "polish" to "Софт вылизан", "design" to "Красивый дизайн", "even" to "Ровный телефон без ярких провалов")
+    private val minus = mapOf("screen" to "Экран слабее, чем ждёшь за эти деньги", "speed" to "Медленнее соседей по цене", "camera" to "Камера отстаёт от конкурентов", "battery" to "Батарея садится раньше других", "body" to "Корпус кажется дешевле цены", "link" to "Связь и звук простые", "heat" to "Заметно греется", "raw" to "Прошивка сырая", "clean" to "Серьёзных минусов не нашли")
+
+    /** Темы, за которые телефон хвалят и ругают, от самой заметной. */
+    private fun themes(e: Engine, m: Model): Pair<List<String>, List<String>> {
         val c = compare(e, m)
-        val good = listOf("Экран лучше соседей по цене", "Быстрее конкурентов", "Снимает лучше своей цены", "Держит заряд дольше других", "Приятно держать в руке", "Уверенная связь и звук")
-        val bad = listOf("Экран слабее, чем ждёшь за эти деньги", "Медленнее соседей по цене", "Камера отстаёт от конкурентов", "Батарея садится раньше других", "Корпус кажется дешевле цены", "Связь и звук простые")
-        val p = c.indices.filter { c[it] > 2.5 }.sortedByDescending { c[it] }.take(3).map { good[it] }.toMutableList()
-        val n = c.indices.filter { c[it] < -2.5 }.sortedBy { c[it] }.take(3).map { bad[it] }.toMutableList()
-        val ev = e.eval(m)
-        if (ev.heat > 74) n += "Заметно греется"
-        if (m.qa[3] < 0.95) n += "Прошивка сырая"
-        if (m.qa[3] > 1.1) p += "Софт вылизан"
-        if (m.qa[0] > 1.1) p += "Красивый дизайн"
-        if (p.isEmpty()) p += "Ровный телефон без ярких провалов"
-        if (n.isEmpty()) n += "Серьёзных минусов не нашли"
+        val p = c.indices.filter { c[it] > 2.5 }.sortedByDescending { c[it] }.take(3).map { topics[it] }.toMutableList()
+        val n = c.indices.filter { c[it] < -2.5 }.sortedBy { c[it] }.take(3).map { topics[it] }.toMutableList()
+        if (e.eval(m).heat > 74) n += "heat"
+        if (m.qa[3] < 0.95) n += "raw"
+        if (m.qa[3] > 1.1) p += "polish"
+        if (m.qa[0] > 1.1) p += "design"
+        if (p.isEmpty()) p += "even"
+        if (n.isEmpty()) n += "clean"
         return p to n
+    }
+    fun reasons(e: Engine, m: Model): Pair<List<String>, List<String>> = themes(e, m).let { (p, n) -> p.map { plus.getValue(it) } to n.map { minus.getValue(it) } }
+
+    /** Голоса изданий: у каждого свои любимые темы и свои слова, поэтому на экране оценок фразы не повторяются. */
+    private val voices: Map<String, Map<String, List<String>>> by lazy { Res.text("press.txt").lineSequence().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('|') }.groupBy({ it[0] }, { it[1] to it.drop(2) }).mapValues { it.value.toMap() } }
+
+    /** О чём напишет издание номер [k]: любимая тема, о которой другие ещё не писали, иначе самая заметная. */
+    private fun quote(e: Engine, m: Model, k: Int, good: Boolean): String {
+        val v = voices.getValue(outlets[k]); val (p, n) = themes(e, m); val sign = if (good) "+" else "-"; val list = if (good) p else n; val ev = e.eval(m)
+        val fill = { s: String -> s.replace("{h}", Fmt.num(ev.hours)).replace("{mah}", Fmt.grouped(m.spec.mah.toLong())).replace("{nits}", Fmt.grouped(m.spec.nits.toLong())).replace("{w}", ev.weight.toString()) + "." }
+        fun taken(t: String) = m.pressBy.count { x -> val o = voices[x.outlet]; o?.get(t + sign)?.any { fill(it) == x.quote } == true }
+        val love = v.getValue("любит")[0].split(',')
+        val t = list.sortedWith(compareBy<String> { taken(it) }.thenBy { love.indexOf(it).let { i -> if (i < 0) 9 else i } }.thenBy { list.indexOf(it) }).first()
+        val l = v.getValue(t + sign); return fill(l[Rnd.int(l.size, e.w.seed, 8250, m.id.toLong(), k.toLong())])
     }
 
     fun score(e: Engine, mid: Int, k: Int) {
@@ -77,12 +93,8 @@ object Press {
         if (k >= outlets.size) return
         val base = verdict(e, m)
         val s = if (k == outlets.size - 1) (base * outlets.size - m.pressBy.sumOf { it.score }).coerceIn(base - 7, base + 7).coerceIn(12, 99) else (base + Rnd.int(11, e.w.seed, 8200, mid.toLong(), k.toLong()) - 5).coerceIn(12, 99)
-        val (p, n) = reasons(e, m)
         val good = s >= base - 1 && base >= 68 || base >= 88
-        val q = if (good) p[k % p.size] else n[k % n.size]
-        val wrap = listOf("%s.", "%s, и это главное.", "%s. Остальное вторично.", "Коротко: %s.", "%s, заметили сразу.", "%s. Мы проверили дважды.", "Итог: %s.")[k]
-        val low = q.replaceFirstChar { it.lowercase() }
-        m.pressBy = m.pressBy + PressScore(outlets[k], s, wrap.replace("%s", if (wrap.startsWith("%")) q else low), e.w.t)
+        m.pressBy = m.pressBy + PressScore(outlets[k], s, quote(e, m, k, good), e.w.t)
         if (k == outlets.size - 1) {
             m.press = Math.round(m.pressBy.map { it.score }.average()).toInt()
             m.pressCats = compare(e, m).map { (78 + it * 1.1).toInt().coerceIn(20, 99) }

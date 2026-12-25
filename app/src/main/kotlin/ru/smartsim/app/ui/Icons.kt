@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 object Ico {
     private const val PHONE = "M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10.5 18h3"
     private val src = mapOf(
-        "back" to "M15 5l-7 7 7 7", "next" to "M9 5l7 7-7 7", "down" to "M5 9l7 7 7-7", "close" to "M6 6l12 12M18 6L6 18", "plus" to "M12 5v14M5 12h14", "minus" to "M5 12h14", "check" to "M5 12.5l4.5 4.5L19 7.5",
+        "back" to "M15 5l-7 7 7 7", "next" to "M9 5l7 7-7 7", "down" to "M5 9l7 7 7-7", "close" to "M6 6l12 12M18 6L6 18", "plus" to "M12 5v14M5 12h14", "skip" to "M4.500 6l7 6-7 6zM12.500 6l7 6-7 6z", "minus" to "M5 12h14", "check" to "M5 12.5l4.5 4.5L19 7.5",
         "gear" to "M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8",
         "search" to "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13zM15.5 15.5L20 20", "bell" to "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4", "phone" to PHONE, "phones" to "M4 6h6v13H4zM13 4h7v16h-7M7 16h.01M16.5 17h.01",
         "update" to "M12 4v10M8 10.5l4 4 4-4M5 19h14", "globe" to "M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM3 12h18M12 3c3 3 3.5 6 3.5 9S15 18 12 21M12 3C9 6 8.500 9 8.500 12S9 18 12 21", "chart" to "M4 19h16M6.500 16V11M11 16V6M15.500 16v-7M19.500 16V4",

@@ -414,4 +414,48 @@ class SimTests {
         val fresh = setOf("Europe/Kyiv", "America/Nuuk", "Asia/Qostanay", "America/Ciudad_Juarez", "Pacific/Kanton", "America/Coyhaique")
         for (c in Catalog.countries) assertTrue("${c.name}: ${c.zone}", c.zone.id !in fresh)
     }
+
+    @Test fun `телефоны разной цены выглядят по-разному`() {
+        for (seed in 1L..4L) {
+            val e = T.samsung(seed)
+            for (i in listOf(0, 1, 2, 3, 4, 5, 6)) {
+                val l = listOf(129.0, 349.0, 699.0, 1199.0).map { Studio.auto(e.w, i, it) }
+                assertEquals("$seed $i: ${l.map { it.cam }}", 4, l.map { it.cam }.toSet().size)
+                assertEquals(4, l.map { it.colors.first() }.toSet().size)
+                for (s in l) assertEquals("линз на спинке столько, сколько камер", s.lenses, s.cam.first { it.isDigit() }.digitToInt())
+            }
+        }
+    }
+    @Test fun `два телефона подряд по одной идее не близнецы, а внешность не меняет расчёт`() {
+        val e = T.samsung(); val d = T.draft(e, "Раз", 0, 399.0); val s = Studio.auto(e.w, 0, 399.0)
+        T.launch(e, d)
+        val t = Studio.dress(e.w, s, 0, 399.0)
+        assertTrue(s.colors.first() != t.colors.first()); assertEquals(Evaluator.eval(s).cost, Evaluator.eval(t).cost, 1e-9); assertEquals(Evaluator.eval(s).overall, Evaluator.eval(t).overall, 1e-9)
+    }
+
+    @Test fun `перемотка даёт тот же мир, что и обычный ход времени`() {
+        val a = T.samsung(9); val b = Engine(SaveCodec.unraw(SaveCodec.raw(a.w))); val to = a.w.t + 30 * DAY
+        a.advance(to)
+        // Перемотка идёт короткими шагами и останавливается на важном, потом продолжается
+        var stops = 0; while (b.w.t < to) { val n = Game.forward(b, minOf(to, b.w.t + 5 * HOUR + 7)); if (n != null) { stops++; assertTrue(Game.important(b, n)); assertEquals("остановка ровно на событии", n.t, b.w.t) } }
+        assertEquals(T.hash(a.w), T.hash(b.w)); T.check(b)
+    }
+    @Test fun `перемотка останавливается, когда телефон готов`() {
+        val e = T.samsung(); val j = Studio.start(e, e.w.player, T.draft(e, "Стоп", 0, 399.0)); val n = Game.forward(e, e.w.t + 7 * DAY)
+        assertEquals("ready", n!!.kind); assertEquals(j.end, e.w.t); assertEquals(1, e.w.ready.size)
+    }
+
+    @Test fun `издания пишут своими словами и не повторяются`() {
+        val rows = Res.text("press.txt").lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('|') }
+        val need = listOf("screen", "speed", "camera", "battery", "body", "link").flatMap { listOf("$it+", "$it-") } + listOf("heat-", "raw-", "clean-", "polish+", "design+", "even+", "любит")
+        for (o in Press.outlets) assertEquals(o, need.toSet(), rows.filter { it[0] == o }.map { it[1] }.toSet())
+        val all = rows.filter { it[1] != "любит" }.flatMap { it.drop(2) }; assertEquals("одинаковых фраз нет", all.size, all.toSet().size)
+        val e = T.samsung(11); val used = HashSet<String>()
+        for ((i, p) in listOf(0 to 399.0, 1 to 129.0, 2 to 899.0, 6 to 1299.0)) {
+            val m = T.launch(e, T.draft(e, "Пресса $i", i, p)); e.advance(e.w.t + HOUR)
+            val q = m.pressBy.map { it.quote }; assertEquals(7, q.size); assertEquals("$q", 7, q.toSet().size); used += q
+            assertTrue("$q", q.none { '{' in it || it.isBlank() }); println(m.pressBy.joinToString("\n") { "${it.score} ${it.outlet}: ${it.quote}" })
+        }
+        assertTrue("новый телефон, новые слова: ${used.size}", used.size >= 16)
+    }
 }

@@ -58,10 +58,10 @@ object Alarms {
 
     suspend fun plan(c: Core) {
         if (!c.prefs.notify) { wipe(c); return }
-        val now = c.now(); val zone = ZoneId.systemDefault()
+        val now = c.real(); val zone = ZoneId.systemDefault()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString()
         val shown = c.prefs.shown.split('|').let { if (it.size == 2 && it[0] == today) it[1].toIntOrNull() ?: 0 else 0 }
-        val l = choose(c.future(HORIZON), now, zone, c.prefs.perDay, c.prefs.quietFrom, c.prefs.quietTo, c.prefs.minor, shown)
+        val l = choose(c.future(HORIZON).map { it.copy(t = it.t - c.ahead) }, now, zone, c.prefs.perDay, c.prefs.quietFrom, c.prefs.quietTo, c.prefs.minor, shown)
         if (c.visible) return // игру успели открыть снова
         c.prefs.plan = l.joinToString("\n") { it.line() }
         arm(c.app, c.prefs)
@@ -121,7 +121,7 @@ class WorldReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val c = core
         when (intent.action) {
-            Alarms.FIRE, Alarms.LATE -> if (!c.visible) Alarms.fire(c.app, c.prefs, c.now())
+            Alarms.FIRE, Alarms.LATE -> if (!c.visible) Alarms.fire(c.app, c.prefs, c.real())
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED, Alarms.REPLAN -> if (!c.visible) {
                 Alarms.arm(c.app, c.prefs) // записанный план заводится сразу, новый посчитает фоновая работа
                 PlanJob.ask(c.app)
@@ -141,7 +141,7 @@ class WorldReceiver : BroadcastReceiver() {
                             }
                         }
                         c.flush()
-                        Alarms.show(c.app, c.prefs, Alarms.Item(note, c.now(), 2, "Готово", text, "rollout", id, "done"), result = true)
+                        Alarms.show(c.app, c.prefs, Alarms.Item(note, c.real(), 2, "Готово", text, "rollout", id, "done"), result = true)
                         if (!c.visible) PlanJob.ask(c.app)
                     } finally { r.finish() }
                 }

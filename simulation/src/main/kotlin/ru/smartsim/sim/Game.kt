@@ -98,12 +98,27 @@ object Game {
     fun helper(e: Engine, k: Int, on: Boolean) { val b = e.me ?: return; b.helpers = if (on) b.helpers or (1 shl k) else b.helpers and (1 shl k).inv(); if (k == Help.MAKE) e.market { } else e.rev++ }
     fun settings(e: Engine, s: Settings) { e.w.settings = s; for (m in e.w.models) if (e.active(m.id) > 0) Faults.refresh(e, m, e.w.t); e.market { } }
 
+    /** Из-за чего перемотка останавливается сама: массовая беда, решение за игроком, телефон готов к показу. */
+    fun important(e: Engine, n: Notice) = n.level >= 3 || n.kind == "ready" || n.kind == "event" && e.w.events.any { it.id == n.arg && it.chosen < 0 && it.options.size > 1 }
+
+    /** Прожить время до [to] тем же расчётом, что и обычно. На важном мир останавливается и возвращает весть о нём. */
+    fun forward(e: Engine, to: Long): Notice? {
+        var last = e.w.notices.lastOrNull()?.id ?: 0; var stop: Notice? = null
+        e.advance(to) {
+            for (n in e.w.notices.asReversed()) { if (n.id <= last) break; if (stop == null && important(e, n)) stop = n }
+            last = e.w.notices.lastOrNull()?.id ?: last
+            stop != null
+        }
+        return stop
+    }
+
     fun away(e: Engine): Away? {
         val w = e.w; val b = e.me ?: return null
         if (w.seen == 0L || w.t - w.seen < 15 * MIN) return null
         val rs = w.reviews.filter { it.t > w.seen && it.brand == b.id }
-        val live = Stats.now(e); val done = w.plan.filter { w.models[it.model].brand == b.id }.sumOf { it.done.sum() }
-        return Away(w.seen, w.t, (b.money[9] - w.seenSold).toLong() + (live.brandDay[b.id] - done), w.news.filter { it.t > w.seen && (it.big || it.brand == b.id) }.takeLast(5).reversed(), w.notices.filter { it.t > w.seen && it.level > 0 }.takeLast(5).reversed(), rs.size, if (rs.isEmpty()) 0.0 else rs.map { it.stars }.average())
+        return Away(w.seen, w.t, soldSince(e), w.news.filter { it.t > w.seen && (it.big || it.brand == b.id) }.takeLast(5).reversed(), w.notices.filter { it.t > w.seen && it.level > 0 }.takeLast(5).reversed(), rs.size, if (rs.isEmpty()) 0.0 else rs.map { it.stars }.average())
     }
+    /** Сколько телефонов бренд продал с последнего взгляда игрока. */
+    fun soldSince(e: Engine): Long { val w = e.w; val b = e.me ?: return 0; val done = w.plan.filter { w.models[it.model].brand == b.id }.sumOf { it.done.sum() }; return (b.money[9] - w.seenSold).toLong() + (Stats.now(e).brandDay[b.id] - done) }
     fun seen(e: Engine) { val b = e.me ?: return; e.w.seen = e.w.t; val live = Stats.now(e); val done = e.w.plan.filter { e.w.models[it.model].brand == b.id }.sumOf { it.done.sum() }; e.w.seenSold = b.money[9] + live.brandDay[b.id] - done }
 }

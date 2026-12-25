@@ -132,12 +132,13 @@ object PhoneArt {
                     n == 3 -> { lens(a, t, big, k, ring); lens(a, d, big, k, ring); lens(b, if (own) rc.center.y else t, big, k, ring, tele); if (own) { flash(b, rc.top + 4 * k, k, 3.6f); drawCircle(Color(0xFF0B0D0F), 1.9f * k, Offset(b, rc.bottom - 4 * k)) } else flash(b, d, k) }
                     else -> { lens(a, t, big, k, ring); lens(b, t, sm, k, ring); lens(a, d, sm, k, ring); lens(b, d, sm, k, ring, tele); flash(rc.center.x, rc.center.y, k, 2.6f) } }
             }
-            "c2", "c3", "c4", "c2b", "c3L", "c4L" -> {
+            "c1", "c2", "c3", "c4", "c2b", "c3L", "c4L" -> {
                 val left = s.cam.endsWith("L"); val dd = min(big * 2 + gap * 5.4f, r.width * .66f); val c = Offset(if (left) r.left + dd / 2 + 4.6f * k else r.center.x, r.top + dd / 2 + 6 * k)
                 drawCircle(Color.Black.copy(alpha = .20f), dd / 2 + .3f * k, c + Offset(.2f * k, 1.2f * k)); drawCircle(Brush.linearGradient(listOf(ring.up(.5f), ring.down(.2f), ring.up(.3f), ring.down(.3f)), c - Offset(dd / 2, dd / 2), c + Offset(dd / 2, dd / 2)), dd / 2, c)
                 drawCircle(Brush.linearGradient(listOf(Color(0xFF24282C), Color(0xFF0B0D0F)), c - Offset(dd / 2, dd / 2), c + Offset(dd / 2, dd / 2)), dd / 2 - 1.3f * k, c)
                 val q = dd * .205f; val m = min(sm * .92f, dd * .345f)
-                when (n) { 2 -> { lens(c.x, c.y - q, m * 1.12f, k, ring); lens(c.x, c.y + q, m, k, ring); flash(c.x + dd * .30f, c.y, k, 3.2f) }
+                when (n) { 1 -> { lens(c.x, c.y, dd * .56f, k, ring); flash(c.x + dd * .37f, c.y, k, 3f) }
+                    2 -> { lens(c.x, c.y - q, m * 1.12f, k, ring); lens(c.x, c.y + q, m, k, ring); flash(c.x + dd * .30f, c.y, k, 3.2f) }
                     3 -> { lens(c.x - q, c.y - q * .75f, m * 1.05f, k, ring); lens(c.x + q, c.y - q * .75f, m, k, ring); lens(c.x, c.y + q * 1.02f, m, k, ring, tele); flash(c.x + dd * .31f, c.y + dd * .19f, k, 3f) }
                     else -> { lens(c.x - q, c.y - q, m, k, ring); lens(c.x + q, c.y - q, m, k, ring); lens(c.x - q, c.y + q, m, k, ring, tele); lens(c.x + q, c.y + q, m, k, ring); flash(c.x, c.y, k, 2.6f) } }
             }
@@ -147,7 +148,7 @@ object PhoneArt {
                     if (s.cam == "pl1") lens(a, rc.center.y, big, k, ring) else { lens(a, rc.top + gap + big / 2, big, k, ring); lens(a, rc.bottom - gap - big / 2, big, k, ring); if (n == 3) lens(a + big * .93f, rc.center.y, big, k, ring, tele) }
                     flash(rc.right - 7 * k, rc.top + hh * .27f, k, 4.6f); if (hh > 24 * k) { drawCircle(Color(0xFF0B0D0F), 2.1f * k, Offset(rc.right - 7 * k, rc.bottom - hh * .24f)) } }
             }
-            "bar2", "bar3" -> { val hh = big + 2.2f * k; val y = r.top + 15 * k; val rc = Rect(r.left - .8f * k, y, r.right + .8f * k, y + hh); island(rc, 1.2f * k, mix(body, Color(0xFF9FA4A8), .45f), k); val g = Rect(r.left + 9 * k, y + 1.1f * k, r.right - 17 * k, y + hh - 1.1f * k); rrect(glass, g, g.height / 2); for (i in 0 until n) lens(g.left + g.height / 2 + i * (g.width - g.height) / max(1, n - 1).toFloat().let { if (n == 2) 1.25f else it }, g.center.y, g.height * .88f, k, ring, tele && i == n - 1); flash(r.right - 9 * k, g.center.y, k) }
+            "bar1", "bar2", "bar3" -> { val hh = big + 2.2f * k; val y = r.top + 15 * k; val rc = Rect(r.left - .8f * k, y, r.right + .8f * k, y + hh); island(rc, 1.2f * k, mix(body, Color(0xFF9FA4A8), .45f), k); val g = Rect(r.left + 9 * k, y + 1.1f * k, r.right - 17 * k, y + hh - 1.1f * k); rrect(glass, g, g.height / 2); for (i in 0 until n) lens(g.left + g.height / 2 + i * (g.width - g.height) / max(1, n - 1).toFloat().let { if (n == 2) 1.25f else it }, g.center.y, g.height * .88f, k, ring, tele && i == n - 1); flash(r.right - 9 * k, g.center.y, k) }
             "pill2", "pill3" -> { val hh = big + 3 * k; val w = r.width * .84f; val rc = Rect(r.center.x - w / 2, r.top + 10 * k, r.center.x + w / 2, r.top + 10 * k + hh); island(rc, hh / 2, mix(body, Color(0xFFB4B8BB), .4f), k); val g = Rect(rc.left + 1.4f * k, rc.top + 1.4f * k, rc.right - 11 * k, rc.bottom - 1.4f * k); rrect(glass, g, g.height / 2); for (i in 0 until n) lens(g.left + g.height / 2 + i * (g.width - g.height) / max(1, n - 1), g.center.y, g.height * .9f, k, ring, tele && i == n - 1); flash(rc.right - 6 * k, rc.center.y, k, 3.8f) }
             "h2", "h3" -> { for (i in 0 until n) lens(x0 + big / 2 + i * (big + gap), y0 + big / 2, big, k, ring); flash(x0 + n * (big + gap) + 2.4f * k, y0 + big / 2, k, 3.4f) }
             "tri3" -> { val w = big * 2 + gap * 5.4f; val l = r.left + 4 * k; val t = r.top + 4 * k; val p = Path().apply { val c = 6 * k; moveTo(l + w / 2 - c * .6f, t + c * .55f); quadraticTo(l + w / 2, t - c * .25f, l + w / 2 + c * .6f, t + c * .55f); lineTo(l + w - c * .3f, t + w * .80f); quadraticTo(l + w + c * .1f, t + w * .97f, l + w - c, t + w * .97f); lineTo(l + c, t + w * .97f); quadraticTo(l - c * .1f, t + w * .97f, l + c * .3f, t + w * .80f); close() }
@@ -201,7 +202,7 @@ object PhoneArt {
         val w = p.measureText(text); if (w > r.width * .8f) p.textSize *= r.width * .8f / w
         drawContext.canvas.nativeCanvas.drawText(text, at.x, at.y, p)
     }
-    private fun now(): String { val t = java.time.LocalTime.now(); return "%d:%02d".format(t.hour, t.minute) }
+    private fun now(): String { val t = java.time.Instant.ofEpochMilli(ru.smartsim.app.core.now()).atZone(java.time.ZoneId.systemDefault()); return "%d:%02d".format(t.hour, t.minute) }
 
     /** Экранная область внутри корпуса. */
     fun screen(s: PhoneSpec, r: Rect): Rect { val k = r.width / s.w; val m = (.9f + s.bezel + if (s.form == Form.RUGGED) 3f else 0f) * k; return Rect(r.left + m, r.top + m + (if (s.bezel > 2.4f) 1.2f * k else 0f), r.right - m, r.bottom - m - (if (s.bezel > 2.2f) 2.2f * k else 0f)) }

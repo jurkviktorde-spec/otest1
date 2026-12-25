@@ -103,7 +103,7 @@ fun Root(nav: Nav = remember { Nav() }) {
                     Phase.START -> { LaunchedEffect(Unit) { nav.home() }; Start() }
                     Phase.PLAY -> Stack(nav)
                 }
-                Banner(nav); Undo(undo); Message(); SheetHost(sh)
+                Banner(nav); Undo(undo); Message(); SheetHost(sh); SkipOver(sh)
                 if (phase == Phase.PLAY) AskNotify()
             }
         }

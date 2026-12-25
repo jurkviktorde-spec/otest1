@@ -215,4 +215,6 @@ class World(
     var usedText: MutableList<Int> = mutableListOf(), var techs: MutableList<String> = mutableListOf(), var gone: DoubleArray = DoubleArray(4), var ban: MutableMap<String, Long> = mutableMapOf(), var repairs: DoubleArray = DoubleArray(3), var firstShipped: Long = 0,
     var biasA: Double = 0.0, var biasB: Double = 0.0, var noticed: Long = 0, var baseFleet: Long = 0, var soldAll: Long = 0, var goneAll: Long = 0, var hashSalt: Int = 0, var soldQ: MutableMap<String, Double> = mutableMapOf(),
     var usedEvents: MutableList<String> = mutableListOf(), val msgs: MutableList<Msg> = mutableListOf(), var ranks: MutableList<Int> = mutableListOf(), var seen: Long = 0, var seenSold: Double = 0.0,
+    /** На сколько игрок перемотал время: часы мира впереди часов телефона на столько миллисекунд. */
+    var shift: Long = 0,
 )

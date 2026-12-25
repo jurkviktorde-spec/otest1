@@ -39,6 +39,8 @@ import androidx.compose.foundation.Canvas
 data class HomeView(
     val brand: Brand, val phones: List<HomePhone>, val today: Long, val rank: Int, val share: Double, val stars: Double, val total: Long, val ok: Long, val faulty: Long, val off: Long,
     val jobs: List<HomeJob>, val ready: List<Pair<Int, String>>, val rolls: List<HomeRoll>, val event: Pair<Int, String>?, val news: News?, val newsPic: Pic?, val review: Review?, val reviewPic: Pic?, val reviewModel: String, val unread: Int, val updates: Int,
+    /** Дата мира, если время перемотали вперёд. */
+    val date: String = "",
 )
 data class HomePhone(val id: Int, val name: String, val pic: Pic, val today: Long, val price: Double, val press: Int, val stars: Double, val soldOut: Boolean, val onSale: Boolean)
 data class HomeJob(val id: Int, val title: String, val start: Long, val end: Long, val phone: Boolean)
@@ -56,6 +58,7 @@ fun homeView(e: Engine): HomeView? {
         h.total, h.work, h.faulty, h.off, w.jobs.filter { it.brand == b.id }.map { HomeJob(it.id, it.title, it.start, it.end, it.kind == "phone") }, w.ready.filter { it.brand == b.id }.map { it.id to it.draft.name },
         w.rollouts.filter { it.brand == b.id && it.state <= Software.PAUSED && it.total > 1 }.takeLast(2).map { HomeRoll(it.id, it.title, Software.doneNow(it, w.t), it.total, it.state == Software.PAUSED) },
         w.events.lastOrNull { it.brand == b.id && it.chosen < 0 && it.options.isNotEmpty() && it.decideBy > w.t }?.let { it.id to it.title }, news, news?.let { x -> w.models.getOrNull(x.model)?.let { picOf(w.brands[it.brand], it) } }, rv, rv?.let { r -> picOf(b, w.models[r.model]) }, rv?.let { r -> w.models[r.model].name } ?: "", w.notices.count { it.t > w.noticed && it.level > 0 }, Press.wishes(e).size,
+        if (w.shift > MIN) Season.date(w.t).let { "${it.dayOfMonth} ${Fmt.months[it.monthValue - 1]}" + if (it.year != java.time.Year.now().value) " ${it.year}" else "" } else "",
     )
 }
 
@@ -68,7 +71,7 @@ fun Home() {
     if (v == null) { Box(Modifier.fillMaxSize(), Alignment.Center) { Wait() }; return }
     val land = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     Box(Modifier.fillMaxSize().background(p.bg)) {
-        LazyColumn(Modifier.fillMaxHeight().fillMaxWidth(if (land) .62f else 1f), contentPadding = PaddingValues(bottom = if (land) 24.dp else 190.dp)) {
+        LazyColumn(Modifier.fillMaxHeight().fillMaxWidth(if (land) .62f else 1f), contentPadding = PaddingValues(bottom = if (land) 24.dp else 150.dp)) {
             item("stage") {
                 Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(p.stage, p.stage, mix(p.stage, p.bg, .55f), p.bg)))) {
                     Column(Modifier.statusBarsPadding()) {
@@ -84,7 +87,7 @@ fun Home() {
             }
             item("count") {
                 Column(pad.padding(top = 4.dp).tap(scale = .99f) { nav.go("stats", 0) }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { Pulse(); Spacer(Modifier.width(8.dp)); Txt("Продано сегодня", Ty.small, p.dim) }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Pulse(); Spacer(Modifier.width(8.dp)); Txt("Продано сегодня" + if (v.date.isEmpty()) "" else ", ${v.date}", Ty.small, p.dim, Modifier.weight(1f)); Row(Modifier.tap(Sfx.OPEN, label = "Перемотать время") { sh.show { SkipSheet() } }.clip(CircleShape).background(p.raise).padding(13.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Icon("skip", c = p.accent, s = 17.dp); Txt("Перемотать", Ty.small, p.accent, Modifier.padding(start = 6.dp), 1) } }
                     Running(v.today)
                     Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(20.dp), Alignment.CenterVertically) {
                         Txt("${v.rank}-е место", Ty.head); Txt("${Fmt.pct(v.share)} рынка", Ty.head, p.dim)
@@ -106,12 +109,20 @@ fun Home() {
             v.news?.let { n -> item("news") { Section("Свежее", more = "Все новости", onMore = { nav.go("news") }); NewsHero(n, v.newsPic, pad) { nav.go("article", n.id) } } }
             v.review?.let { r -> item("review") { Section("Пишут люди", more = "Все отзывы", onMore = { nav.go("reviews") }); ReviewRow(r, v.reviewModel, v.reviewPic, pad) { nav.go("reviews") } } }
         }
-        if (land) Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.38f).systemBarsPadding().padding(16.dp), Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-            Dock("update", "Обновления", Modifier.fillMaxWidth()) { nav.go("updates") }; Dock("globe", "Все телефоны", Modifier.fillMaxWidth()) { nav.go("control") }; Dock("chart", "Статистика", Modifier.fillMaxWidth()) { nav.go("stats", 0) }
-            MainButton("Создать телефон", ico = "plus") { nav.go("make") }
-        } else Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).fillMaxWidth().background(Brush.verticalGradient(listOf(p.bg.copy(alpha = 0f), p.bg.copy(alpha = .94f), p.bg))).padding(start = 16.dp, end = 16.dp, top = 26.dp, bottom = 12.dp).navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { Dock("update", "Обновления", Modifier.weight(1f)) { nav.go("updates") }; Dock("globe", "Все телефоны", Modifier.weight(1f)) { nav.go("control") }; Dock("chart", "Статистика", Modifier.weight(1f)) { nav.go("stats", 0) } }
-            Spacer(Modifier.height(8.dp)); MainButton("Создать телефон", ico = "plus") { nav.go("make") }
+        // Одна большая кнопка: сначала то, что ждёт решения, потом готовый телефон, иначе новый
+        val busy = v.event != null || v.ready.isNotEmpty()
+        val main: @Composable () -> Unit = {
+            v.event?.let { MainButton("Принять решение", ico = "sos") { nav.go("event", it.first) } }
+                ?: v.ready.firstOrNull()?.let { MainButton("Показать миру ${it.second}", ico = "phone") { nav.go("present", it.first) } }
+                ?: MainButton("Создать телефон", ico = "plus") { nav.go("make") }
+        }
+        val docks = listOf(Triple("update", "Обновления") { nav.go("updates") }, Triple("globe", "Все телефоны") { nav.go("control") }, Triple("chart", "Статистика") { nav.go("stats", 0) }) + if (busy) listOf(Triple("plus", "Создать") { nav.go("make") }) else emptyList()
+        if (land) Column(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.38f).systemBarsPadding().padding(16.dp), Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+            Column(Modifier.clip(RoundedCornerShape(20.dp)).background(p.sheet).padding(vertical = 4.dp)) { for ((i, t, f) in docks) Row(Modifier.fillMaxWidth().tap(onClick = f).padding(16.dp, 11.dp), verticalAlignment = Alignment.CenterVertically) { Icon(i, c = p.accent, s = 21.dp); Txt(t, Ty.head, m = Modifier.padding(start = 12.dp), lines = 1) } }
+            main()
+        } else Column(Modifier.align(Alignment.BottomCenter).widthIn(max = 620.dp).fillMaxWidth().background(Brush.verticalGradient(listOf(p.bg.copy(alpha = 0f), p.bg.copy(alpha = .96f), p.bg, p.bg))).padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 4.dp).navigationBarsPadding()) {
+            main()
+            Row(Modifier.fillMaxWidth().padding(top = 2.dp)) { for ((i, t, f) in docks) Dock(i, t, Modifier.weight(1f), f) }
         }
     }
 }
@@ -125,8 +136,8 @@ fun Mark(path: String, s: Dp) {
 }
 
 @Composable
-private fun Dock(ico: String, t: String, m: Modifier, onClick: () -> Unit) = Column(m.tap(onClick = onClick).clip(RoundedCornerShape(20.dp)).background(pal.sheet).padding(vertical = 11.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    Icon(ico, c = pal.accent, s = 25.dp); Spacer(Modifier.height(5.dp)); Fit(t, Ty.tiny, align = TextAlign.Center)
+private fun Dock(ico: String, t: String, m: Modifier, onClick: () -> Unit) = Column(m.tap(onClick = onClick).padding(vertical = 7.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Icon(ico, c = pal.dim, s = 21.dp); Spacer(Modifier.height(3.dp)); Fit(t, Ty.tiny, c = pal.dim, align = TextAlign.Center)
 }
 
 @Composable
@@ -160,9 +171,10 @@ private fun Shelf(l: List<HomePhone>, h: Dp) {
 @Composable
 private fun Busy(v: HomeView) {
     val nav = nav; val p = pal
-    if (v.jobs.isEmpty() && v.ready.isEmpty() && v.rolls.isEmpty() && v.event == null) return
+    if (v.jobs.isEmpty() && v.ready.size < (if (v.event == null) 2 else 1) && v.rolls.isEmpty() && v.event == null) return
     Column(pad.padding(top = 20.dp), Arrangement.spacedBy(10.dp)) {
-        for ((id, n) in v.ready) Row(Modifier.fillMaxWidth().tap(Sfx.OPEN) { nav.go("present", id) }.clip(RoundedCornerShape(22.dp)).background(p.accent).padding(18.dp, 15.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Txt("$n готов", Ty.head, p.onAccent); Txt("Пора показать его миру", Ty.small, p.onAccent.copy(alpha = .85f)) }; Icon("next", c = p.onAccent) }
+        // Первый готовый телефон стоит на большой кнопке, остальные ждут строкой
+        for ((id, n) in if (v.event == null) v.ready.drop(1) else v.ready) Line("$n готов", "Пора показать его миру", ico = "phone", tint = p.accent, onClick = { nav.go("present", id) })
         v.event?.let { (id, t) -> Row(Modifier.fillMaxWidth().tap(Sfx.OPEN) { nav.go("event", id) }.clip(RoundedCornerShape(22.dp)).background(p.bad.copy(alpha = .14f)).padding(18.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) { Icon("sos", c = p.bad); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Txt(t, Ty.head); Txt("Нужно твоё решение", Ty.small, p.dim) }; Icon("next", c = p.dim, s = 18.dp) } }
         for (j in v.jobs) JobRow(j) { if (j.phone) nav.go("dev", j.id) else nav.go("updates") }
         for (r in v.rolls) Column(Modifier.fillMaxWidth().tap(scale = .985f) { nav.go("rollout", r.id) }.padding(vertical = 6.dp)) { Row { Txt(r.title, Ty.head, m = Modifier.weight(1f), lines = 1); Spacer(Modifier.width(8.dp)); Txt(if (r.paused) "На паузе" else "${Fmt.short(r.done)} из ${Fmt.short(r.total)}", Ty.small, if (r.paused) p.warn else p.dim) }; Spacer(Modifier.height(7.dp)); Bar(r.done.toFloat() / r.total.coerceAtLeast(1), if (r.paused) p.warn else p.accent) }
@@ -183,11 +195,18 @@ fun JobRow(j: HomeJob, onClick: () -> Unit) {
 
 @Composable
 private fun ColumnScope.AwaySheet(a: Game.Away) {
-    val sh = sheets; val nav = nav
+    val sh = sheets
     Txt("Пока тебя не было", Ty.small, pal.dim); Txt(Fmt.dur(a.to - a.from), Ty.big)
+    AwayBody(a); MainButton("Продолжить") { sh.hide() }
+}
+
+/** Что произошло за время без игрока: продажи, отзывы, важные вести. */
+@Composable
+fun ColumnScope.AwayBody(a: Game.Away) {
+    val sh = sheets; val nav = nav
     Spacer(Modifier.height(18.dp))
     Facts(Fmt.short(a.sold.coerceAtLeast(0)) to Fmt.plural(if (a.sold > 9999) 5 else a.sold, "телефон продан", "телефона продано", "телефонов продано"), (if (a.reviews > 0) Fmt.num(a.stars, 1) else "—") to if (a.reviews > 0) "${a.reviews} ${Fmt.plural(a.reviews.toLong(), "отзыв", "отзыва", "отзывов")} за это время" else "новых отзывов нет")
     if (a.notices.isNotEmpty()) { Spacer(Modifier.height(12.dp)); for (n in a.notices) Line(n.title.removePrefix("🔴 "), n.text, ico = noticeIcon(n.kind), tint = if (n.level >= 3) pal.bad else pal.accent, onClick = { sh.hide(); follow(nav, n.action, n.arg) }) }
     else for (n in a.news.take(3)) Line(n.title, News0.rubrics[News0.rubric(n.kind)], ico = "news", onClick = { sh.hide(); nav.go("article", n.id) })
-    Spacer(Modifier.height(16.dp)); MainButton("Продолжить") { sh.hide() }
+    Spacer(Modifier.height(16.dp))
 }

@@ -13,13 +13,15 @@ import java.util.zip.GZIPOutputStream
 /** Сохранение мира в байты. Впереди метка и номер формата, поэтому старые файлы можно перенести. */
 @OptIn(ExperimentalSerializationApi::class)
 object SaveCodec {
-    const val VERSION = 1
+    const val VERSION = 2
     private const val MAGIC = 0x5353494D // «SSIM»
     class BadSave(text: String) : Exception(text)
     private val proto = ProtoBuf { encodeDefaults = false }
 
     /** Шаги переноса: ключ = старый номер формата. Поля с новыми значениями по умолчанию ProtoBuf дополняет сам. */
-    private val steps: Map<Int, (World) -> Unit> = emptyMap()
+    private val steps: Map<Int, (World) -> Unit> = mapOf(
+        1 to { w -> w.shift = 0 }, // до 1.1 перемотки не было: часы мира равны часам телефона
+    )
 
     /** Снимок мира в байты. Делается в потоке симуляции, а сжимать и писать на диск можно уже в другом. */
     fun raw(w: World): ByteArray = proto.encodeToByteArray(World.serializer(), w)

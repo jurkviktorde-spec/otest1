@@ -114,6 +114,18 @@ class ScreensTest : ScreensBase() {
         }
         runBlocking { core.flush() }
     }
+    /** Перемотка от кнопки до сводки: выбор срока, бегущее время, итог. */
+    @Test fun skipTime() {
+        cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }; cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }
+        world(); val nav = Nav(); rule.mainClock.autoAdvance = false; rule.setContent { Root(nav) }; settle(20)
+        rule.onNode(androidx.compose.ui.test.hasContentDescription("Перемотать время")).performSemanticsAction(SemanticsActions.OnClick); settle(8); shot("skip1")
+        fun tap(t: String) = rule.onAllNodes(androidx.compose.ui.test.hasText(t, substring = true) and hasClickAction()).let { it[it.fetchSemanticsNodes().size - 1] }.performSemanticsAction(SemanticsActions.OnClick)
+        fun wait() { var n = 0; settle(2); while (core.skip.value != null && n++ < 300) settle(1); settle(12) }
+        val before = core.now(); tap("Перемотать"); wait(); shot("skip2") // остановилась сама: телефон готов
+        check(core.now() > before + 30_000) { "время не ушло вперёд" }; tap("Мотать дальше"); settle(7); shot("skip3"); check(core.skip.value != null); wait(); shot("skip4")
+        check(core.now() > before + 60 * 60_000L) { "дальше не пошло" }
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; settle(8); shot("skip5")
+    }
     @Test fun allPhoneAppsOpen() {
         cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }
         core = Core(ApplicationProvider.getApplicationContext()); core.prefs.calm = true; core.prefs.sfx = 0; core.prefs.music = 0; core.prefs.theme = 1

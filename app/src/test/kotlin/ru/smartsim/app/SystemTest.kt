@@ -88,6 +88,30 @@ class SystemTest {
         runBlocking { later.read { assertEquals(now + 31L * DAY, it.w.t); assertEquals(1, it.w.player) } }; assertNotNull(later.away.value)
     }
 
+    /** Перемотка: мир уходит вперёд, дальше идёт с обычной скоростью, переживает перезапуск, уведомления приходят по часам телефона. */
+    @Test fun skipForwardKeepsWorldAndNotices() {
+        var now = System.currentTimeMillis()
+        val c = Core(ctx) { now }; core = c; c.prefs.quietFrom = 0; c.prefs.quietTo = 0; c.prefs.perDay = 50; c.prefs.minor = true
+        val e = T0.brand(now); runBlocking { assertNull(c.import(SaveCodec.encode(e.w))) }; assertEquals(now, c.now())
+        fun skip(ms: Long): Core.Skipped { c.skipped.value = null; c.forward(ms); until("перемотано") { c.skipped.value != null && c.skip.value == null }; return c.skipped.value!! }
+        var rest = 7 * DAY; var guard = 0; while (rest > 0 && guard++ < 40) rest = skip(rest).rest
+        assertEquals(now + 7 * DAY, c.now()); assertEquals(7 * DAY, c.ahead); assertEquals(now, c.real())
+        now += HOUR; assertEquals(now + 7 * DAY, runBlocking { c.act { it.w.t } })
+        // Запуск заново, сутки спустя: сдвиг на месте, мир догнал своё время
+        runBlocking { c.flush() }; now += DAY; val d = Core(ctx) { now }; core = d; until("игра") { d.phase.value == Phase.PLAY }
+        assertEquals(7 * DAY, d.ahead); assertEquals(now + 7 * DAY, runBlocking { d.read { it.w.t } })
+        // Уведомления заведены на часы телефона, а не на дату мира
+        runBlocking { Alarms.plan(d) }; val plan = Alarms.parse(d.prefs.plan); assertTrue(plan.isNotEmpty()); assertTrue(plan.all { it.t in now..now + 49 * HOUR })
+        val first = plan.first(); now = first.t + 1000; assertTrue(runBlocking { d.act { x -> x.w.notices.any { it.title == first.title && it.t - d.ahead == first.t } } })
+        // Остановка на полпути: мир стоит там, где остановили, и живёт дальше
+        d.forward(30 * DAY); until("бежит") { d.skip.value.let { it != null && it.t > it.from } }; runBlocking { d.halt() }
+        assertNull(d.skip.value); assertTrue(d.ahead > 7 * DAY && d.ahead < 37 * DAY); assertEquals(d.now(), runBlocking { d.act { it.w.t } })
+        // Часы телефона перевели назад: мир ждёт, ничего не повторяется
+        val t = runBlocking { d.read { it.w.t } }; now -= 2 * HOUR; assertEquals(t, runBlocking { d.act { it.w.t } })
+        // «Начать с нуля» возвращает настоящую дату
+        runBlocking { d.restart() }; assertEquals(0L, d.ahead); assertEquals(now, d.now())
+    }
+
     @Test fun soundsAreCleanAndNotSilent() {
         for (s in Sfx.entries) { val d = Sound.sfx(s); val top = d.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$s $top", top in 1500..31900); assertTrue("$s обрывается", kotlin.math.abs(d.last().toInt()) < 400) }
         val m = Sound.music(); assertEquals(48, m.size / Sound.RATE); val top = m.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$top", top in 4000..29900)
@@ -98,3 +122,5 @@ class SystemTest {
         assertEquals("14", calc("2+3×4")); assertEquals("0,3", calc("0,1+0,2")); assertEquals("−5", calc("5−10")); assertEquals("0,5", calc("50%")); assertEquals("На ноль нельзя", calc("7÷0")); assertEquals("Ошибка", calc("5+")); assertEquals("2,5", calc("5÷2"))
     }
 }
+
+private object T0 { fun brand(now: Long): Engine { val e = Game.newWorld(7, now - 3 * DAY); Game.takeBrand(e, 0); e.advance(now); return e } }

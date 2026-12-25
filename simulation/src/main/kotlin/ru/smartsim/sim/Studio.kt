@@ -37,9 +37,9 @@ object Studio {
         val fold = idea == 7; val big = price > 1500
         var s = PhoneSpec(
             form = if (fold) (if (big) Form.BOOK else Form.FLIP) else if (idea == 8) Form.RUGGED else Form.BAR, chip = chips.first().id, ram = if (price > 900) 12 else if (price > 330) 8 else if (price > 170) 6 else 4, storage = if (price > 480) 256 else if (price > 110) 128 else 64, display = "lcdb", res = "H", hz = 90, sensor = "s50o", uwMp = 0, teleMp = 0, frontMp = 8,
-            store = "emmc", mem = "lp4x", cool = "gr", modem = "m4g", wifi = "w5", finger = "fside", speaker = "mono", haptic = "erm", glass = "g3", frame = "pl", back = if (idea == 8) "bfi" else "bpl", battery = "lion",
+            store = "emmc", mem = "lp4x", cool = "gr", modem = "m4g", wifi = "w5", finger = "fside", speaker = "mono", haptic = "erm", glass = "g3", frame = if (price >= 450) "al" else "pl", back = if (idea == 8) "bfi" else if (idea == 6) "ble" else if (price >= 850) "bgl" else "bpl", battery = "lion",
             mah = when (idea) { 5 -> 7000; 1 -> 5500; 8 -> 8000; 9 -> 4000; 7 -> 4300; 3 -> 6000; else -> 5000 }, watt = 18, ip = if (idea == 8) 69 else 53, h = 161f, w = 76f, d = if (idea == 9) 6.4f else if (idea == 8) 14.5f else 8f, diag = 6.7f, bezel = 2.6f,
-            cam = listOf("v2", "c3", "sq4", "pill3", "bar3")[Rnd.int(5, w.seed, 41 + salt, idea.toLong())], nfc = price > 140, texture = if (idea == 6) Texture.LEATHER else Texture.MATTE, colors = Rivals.palette(w.seed, 900 + idea + salt * 7, 3).let { it.drop(1) + it[0] },
+            nfc = price > 140,
         )
         if (fold) s = s.copy(display = "oledf", hinge = "h2", glass = "utg", h = if (big) 157f else 167f, w = if (big) 143f else 74f, d = if (big) 4.6f else 6.9f, diag = if (big) 8f else 6.9f, res = "F")
         fun norm(x: PhoneSpec): PhoneSpec { var y = x.copy(nits = min(x.comp(x.display).a.toInt(), 6000), mainMp = x.comp(x.sensor).a.toInt(), mainInv = x.comp(x.sensor).b.toFloat()); if (y.lcd) y = y.copy(finger = "fside"); if (!y.chipInfo.g5) y = y.copy(modem = "m4g"); return y }
@@ -81,10 +81,39 @@ object Studio {
                 val v = g / max(0.4, dc)
                 if (v > bestV) { bestV = v; best = x; bestE = e }
             }
-            val n = best ?: return s
+            val n = best ?: return dress(w, s, idea, price, salt)
             s = n; ev = bestE
         }
-        return s
+        return dress(w, s, idea, price, salt)
+    }
+
+    /** Ступени по цене: простой, средний, почти флагман, премиум. */
+    fun tier(price: Double) = if (price < 200) 0 else if (price < 450) 1 else if (price < 850) 2 else 3
+    /** Блоки камер каждой ступени по числу камер: 1, 2, 3, 4. Ступени не пересекаются, поэтому цена видна по спинке. */
+    private val camLooks = listOf(
+        listOf(listOf("v1"), listOf("v2", "vp2"), listOf("v3"), listOf("v4")),
+        listOf(listOf("pl1"), listOf("sq2", "h2"), listOf("v3p", "sq3"), listOf("v4")),
+        listOf(listOf("bar1"), listOf("c2", "pill2"), listOf("pill3", "tri3", "h3"), listOf("sq4")),
+        listOf(listOf("c1"), listOf("bar2", "pl2"), listOf("c3", "bar3", "pl3"), listOf("c4")),
+    )
+    /** Наборы цветов: дешёвые яркие, дорогие сдержанные. Первый цвет стоит на витрине. */
+    private val bodyLooks = listOf(
+        listOf(listOf(0xE8743BL, 0x24262AL, 0x7FB4DFL), listOf(0x59B7A0L, 0x24262AL, 0xF0C24BL), listOf(0x7FB4DFL, 0x24262AL, 0xE58A9BL), listOf(0xF0C24BL, 0x24262AL, 0x59B7A0L)),
+        listOf(listOf(0xA9B89EL, 0x2B2D30L, 0xF3F2EEL), listOf(0xB9A9D6L, 0x2B2D30L, 0xBFD3DDL), listOf(0x8FA6BEL, 0x2B2D30L, 0xD9BFC6L), listOf(0xD9BFC6L, 0x2B2D30L, 0xA9B89EL)),
+        listOf(listOf(0x2F4A7EL, 0xF3F2EEL, 0x24262AL), listOf(0x2F6B57L, 0xF3F2EEL, 0x24262AL), listOf(0x7A3340L, 0xF3F2EEL, 0x24262AL), listOf(0x6C5F9EL, 0xF3F2EEL, 0x24262AL)),
+        listOf(listOf(0x34363AL, 0xD8CFC0L, 0x3E4E5EL), listOf(0xC7B299L, 0x24262AL, 0x8E9196L), listOf(0xE6E3DCL, 0x24262AL, 0x5C6B55L), listOf(0x8E8880L, 0x1C1E21L, 0xD8CFC0L)),
+    )
+
+    /** Внешность под цену. На характеристики и себестоимость не влияет; каждый следующий телефон бренда выглядит иначе. */
+    fun dress(w: World, s: PhoneSpec, idea: Int, price: Double, salt: Long = 0): PhoneSpec {
+        val t = tier(price); val k = salt + idea + w.models.count { it.byPlayer }
+        fun <T> pick(l: List<T>, n: Long) = l[((Rnd.int(l.size, w.seed, 41 + n) + k) % l.size).toInt()]
+        val n = s.lenses.coerceIn(1, 4)
+        return s.copy(
+            cam = if (s.form == Form.FLIP) (if (n > 2) "h3" else "h2") else pick(camLooks[t][n - 1], t.toLong()), colors = pick(bodyLooks[t], 10L + t),
+            texture = if (s.back == "ble") Texture.LEATHER else if (s.form == Form.RUGGED) Texture.LINES else pick(listOf(listOf(Texture.GLOSS, Texture.LINES), listOf(Texture.MATTE, Texture.LINES), listOf(Texture.MATTE, Texture.GLOSS), listOf(Texture.MATTE, Texture.GLOSS))[t], 20L + t),
+            corner = floatArrayOf(13f, 12f, 10f, 7f)[t],
+        )
     }
 
     /** Короткие испытания прототипа: оценка 0..100 и слова. */
@@ -202,8 +231,11 @@ object Studio {
             else -> s.copy(storage = min(2048, s.storage * 2), ram = if (s.ram < 16) s.ram + 4 else s.ram)
         }
         val y = x.copy(nits = if (x.display != s.display) x.comp(x.display).a.toInt() else x.nits)
+        val price = Evaluator.nice(d.price * versionPrice[max(0, k)])
+        // Lite и Ultra узнаются по блоку камер: число линз на спинке совпадает с настоящим
+        val z = if ((k == 0 || k == 3) && y.lenses != s.lenses) y.copy(cam = dress(w, y, d.idea, price).cam) else y
         val nm = if (k == 4) "${d.name} ${y.storage} ГБ" else "${d.name} $name"
-        return d.copy(name = nm, spec = Evaluator.autofix(y), price = Evaluator.nice(d.price * versionPrice[max(0, k)]), run = max(20_000, d.run / 3), variants = emptyList())
+        return d.copy(name = nm, spec = Evaluator.autofix(z), price = price, run = max(20_000, d.run / 3), variants = emptyList())
     }
 
     /** Показать телефон миру сейчас или назначить старт продаж на дату. */

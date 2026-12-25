@@ -42,4 +42,15 @@ class ArtShots {
         }
         File("/tmp/shots").mkdirs(); File("/tmp/shots/art.png").outputStream().use { b.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+    /** «Собрать за меня»: по строке на идею, цена растёт слева направо. */
+    @Test fun prices() {
+        core = Core(ApplicationProvider.getApplicationContext())
+        val e = ru.smartsim.sim.Game.newWorld(7, ru.smartsim.sim.Engine.create(7).w.t + 3 * 86_400_000L); ru.smartsim.sim.Game.takeBrand(e, 0)
+        val ideas = listOf(0, 2, 3, 6); val prices = listOf(119.0, 179.0, 299.0, 399.0, 599.0, 799.0, 1199.0, 1599.0); val w = 1760; val h = 1720; val b = ImageBitmap(w, h)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(b), Size(w.toFloat(), h.toFloat())) {
+            drawRect(Color(0xFFEFF2F2)); drawRect(Color(0xFF0B1012), Offset(0f, h / 2f), Size(w.toFloat(), h / 2f))
+            for ((y, i) in ideas.withIndex()) for ((x, p) in prices.withIndex()) { val s = ru.smartsim.sim.Studio.auto(e.w, i, p); back(s, rgb(s.colors[0]), "Samsung", PhoneArt.fitRect(s, Size(210f, 400f), 6f).translate(x * 220f, y * 430f + 15)) }
+        }
+        File("/tmp/shots").mkdirs(); File("/tmp/shots/prices.png").outputStream().use { b.asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

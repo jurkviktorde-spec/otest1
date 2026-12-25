@@ -98,29 +98,42 @@ private fun IdeaStep(b: MakeBase, d: Draft, set: (Draft) -> Unit, go: (Int, Doub
 @Composable
 private fun Notes(l: List<String>) { Txt("Удачные рецепты", Ty.title); Txt("Когда внимание команды совпало с характером телефона", Ty.small, pal.dim); for (x in Studio.ideas) if (x.comboName in l) Column(Modifier.padding(top = 14.dp)) { Txt("${x.comboName}: ${Fmt.lower(x.name)}", Ty.head); Txt(Studio.areas.mapIndexed { i, a -> "$a ${x.combo[i]}" }.joinToString(", "), Ty.small, pal.dim) } }
 
-private val tabs = listOf("Форма", "Цвет", "Камера", "Экран", "Чип", "Батарея", "Корпус", "Связь")
+private val tabs = listOf("Форма" to "phone", "Цвет" to "drop", "Камера" to "camera", "Экран" to "autobright", "Чип" to "chip", "Батарея" to "charge", "Корпус" to "security", "Связь" to "wifi")
 
 @Composable
 private fun Constructor(b: MakeBase, d: Draft, back: () -> Unit, set: (Draft) -> Unit, next: () -> Unit) {
     val p = pal; val s = d.spec; var tab by rememberSaveable { mutableIntStateOf(0) }; val sh = sheets; var side by remember { mutableIntStateOf(0) }
     val undo = remember { mutableStateListOf<PhoneSpec>() }
-    fun put(x: PhoneSpec) { undo += s; if (undo.size > 40) undo.removeAt(0); set(d.copy(spec = x)) }
     val ev = remember(s, b) { Evaluator.eval(s, 1 + (b.dram - 1) * Engine.BOM_MEM, 1 + (b.nand - 1) * Engine.BOM_MEM, issues = true) }
+    // С чем сравнивать прогнозы: расчёт до последнего выбора. Движение ползунка считается одним выбором.
+    var was by remember { mutableStateOf<Eval?>(null) }; var touched by remember { mutableLongStateOf(0L) }
+    fun mark() { val t = android.os.SystemClock.uptimeMillis(); if (t - touched > 900) was = ev; touched = t }
+    fun put(x: PhoneSpec) { mark(); undo += s; if (undo.size > 40) undo.removeAt(0); set(d.copy(spec = x)) }
     val bad = ev.issues.firstOrNull(); val pic = Pic(s, b.brand.name, 0, b.brand.look.wall, b.brand.color)
     val land = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     @Composable fun Stage(m: Modifier) = Box(m.background(Brush.verticalGradient(listOf(p.stage, p.stage, p.bg)))) {
         key(side) { Turntable(pic, Modifier.fillMaxSize().statusBarsPadding().padding(top = 48.dp, bottom = 10.dp), start = side * 90f) }
-        Row(Modifier.statusBarsPadding().fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IcoBtn("back", "Назад") { back() }; Column(Modifier.weight(1f)) { Txt(d.name, Ty.head, lines = 1); Txt("Проведи по телефону, чтобы повернуть", Ty.tiny, p.dim, lines = 1) }; if (undo.isNotEmpty()) IcoBtn("undo", "Вернуть как было") { set(d.copy(spec = undo.removeAt(undo.lastIndex))) }; IcoBtn("flip", "Повернуть") { side = if (side == 2) 0 else 2 } }
+        Row(Modifier.statusBarsPadding().fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) { IcoBtn("back", "Назад") { back() }; Column(Modifier.weight(1f)) { Txt(d.name, Ty.head, lines = 1); Txt("Проведи по телефону, чтобы повернуть", Ty.tiny, p.dim, lines = 1) }; if (undo.isNotEmpty()) IcoBtn("undo", "Вернуть как было") { mark(); set(d.copy(spec = undo.removeAt(undo.lastIndex))) }; IcoBtn("flip", "Повернуть") { side = if (side == 2) 0 else 2 } }
         // Подписи стоят по бокам от телефона, поэтому очень крупный шрифт здесь ограничен
         val dn = androidx.compose.ui.platform.LocalDensity.current
         CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(dn.density, dn.fontScale.coerceAtMost(1.05f))) {
-            Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, top = 40.dp), Arrangement.spacedBy(12.dp)) { Num(Fmt.num(ev.hours), "ч экрана"); Num("${ev.photo.toInt()}", "фото"); Num(Fmt.short(ev.antutu * 1000), "AnTuTu") }
-            Column(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp, top = 40.dp), Arrangement.spacedBy(12.dp), Alignment.End) { Num(Fmt.price(ev.cost), "себестоимость"); Num(Fmt.price(d.price * .85 - ev.cost), "с телефона", if (d.price * .85 > ev.cost) p.good else p.bad); Num("${ev.weight} г", if (ev.heat > 75) "горячий" else if (ev.heat > 55) "тёплый" else "прохладный", if (ev.heat > 75) p.bad else p.ink) }
+            val w = was ?: ev; val gain = ev.weight - w.weight
+            Column(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, top = 40.dp), Arrangement.spacedBy(7.dp)) {
+                Num(Fmt.num(ev.hours), "ч экрана", delta(ev.hours - w.hours, .05) { "${Fmt.num(it)} ч" }, ev.hours > w.hours)
+                Num("${ev.photo.toInt()}", "фото", delta((ev.photo.toInt() - w.photo.toInt()).toDouble(), .5) { "${it.toInt()}" }, ev.photo > w.photo)
+                Num(Fmt.short(ev.antutu * 1000), "AnTuTu", delta((ev.antutu - w.antutu) * 1000.0, 500.0) { Fmt.short(it.toLong()) }, ev.antutu > w.antutu)
+            }
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = 18.dp, top = 40.dp), Arrangement.spacedBy(7.dp), Alignment.End) {
+                Num(Fmt.price(ev.cost), "себестоимость", delta(ev.cost - w.cost, .5) { Fmt.price(it) }, ev.cost < w.cost, end = true)
+                Num(Fmt.price(d.price * .85 - ev.cost), "с телефона", delta(w.cost - ev.cost, .5) { Fmt.price(it) }, ev.cost < w.cost, if (d.price * .85 > ev.cost) p.good else p.bad, true)
+                Num("${ev.weight} г", if (ev.heat > 75) "горячий" else if (ev.heat > 55) "тёплый" else "прохладный", delta(gain.toDouble(), .5) { "${it.toInt()} г" }, gain < 0, if (ev.heat > 75) p.bad else p.ink, true)
+            }
         }
     }
     @Composable fun Panel0(m: Modifier) = Column(m) {
         AnimatedVisibility(bad != null) { bad?.let { x -> Row(pad.padding(vertical = 6.dp).clip(RoundedCornerShape(20.dp)).background((if (x.fatal) p.bad else p.warn).copy(alpha = .14f)).padding(14.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) { Txt(x.text, Ty.small, m = Modifier.weight(1f)); Spacer(Modifier.width(10.dp)); Txt(x.fixLabel, Ty.small.copy(fontWeight = Ty.head.fontWeight), p.accent, Modifier.weight(.8f).tap(Sfx.GOOD) { put(x.fix) }.padding(6.dp), align = TextAlign.End) } } }
-        Chips(tabs, tab, Modifier.padding(vertical = 8.dp)) { tab = it }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) { tabs.forEachIndexed { i, (t, ico) -> val on = i == tab; val bg by animateColorAsState(if (on) p.accent else p.raise, label = "tab")
+            Column(Modifier.weight(1f).tap(Sfx.TICK, label = t) { tab = i }.padding(horizontal = 1.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) { Box(Modifier.size(38.dp).background(bg, CircleShape), Alignment.Center) { Icon(ico, c = if (on) p.onAccent else p.ink, s = 20.dp) }; Spacer(Modifier.height(4.dp)); Fit(t, Ty.tiny, c = if (on) p.accent else p.dim, align = TextAlign.Center) } } }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) { item(tab) { Column { Parts(tab, s, b, ev, ::put); if (tab == 0) FitWho(ev, d.price) } } }
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp).navigationBarsPadding(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Soft("Итоги", ico = "chart") { sh.show { Forecast(d, ev) } }
@@ -130,7 +143,13 @@ private fun Constructor(b: MakeBase, d: Draft, back: () -> Unit, set: (Draft) ->
     if (land) Row(Modifier.fillMaxSize().background(p.bg)) { Stage(Modifier.weight(.9f).fillMaxHeight()); Panel0(Modifier.weight(1f).fillMaxHeight().statusBarsPadding()) }
     else Column(Modifier.fillMaxSize().background(p.bg)) { Stage(Modifier.fillMaxWidth().weight(1.05f)); Panel0(Modifier.fillMaxWidth().weight(1f)) }
 }
-@Composable private fun Num(a: String, b: String, c: Color = pal.ink) = Column { Txt(a, Ty.head, c, lines = 1); Txt(b, Ty.tiny, pal.dim, lines = 1) }
+/** «+3 ч» или «−$12»; пусто, если выбор ничего не изменил. */
+private fun delta(x: Double, least: Double, text: (Double) -> String) = if (abs(x) < least) "" else (if (x > 0) "+" else "−") + text(abs(x))
+/** Прогноз у телефона: число, подпись и что дал последний выбор. Место под разницу есть всегда, поэтому числа не прыгают. */
+@Composable private fun Num(a: String, b: String, d: String, better: Boolean, c: Color = pal.ink, end: Boolean = false) = Column(horizontalAlignment = if (end) Alignment.End else Alignment.Start) {
+    Txt(a, Ty.head, c, lines = 1); Txt(b, Ty.tiny, pal.dim, lines = 1)
+    Box(Modifier.height(18.dp), Alignment.Center) { if (d.isNotEmpty()) Txt(d, Ty.tiny.copy(fontWeight = Ty.head.fontWeight), if (better) pal.good else pal.bad, lines = 1) }
+}
 
 @Composable
 private fun FitWho(e: Eval, price: Double) {

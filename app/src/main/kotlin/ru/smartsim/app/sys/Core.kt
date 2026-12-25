@@ -6,8 +6,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -24,6 +26,7 @@ import ru.smartsim.sim.Game
 import ru.smartsim.sim.Notice
 import ru.smartsim.sim.SaveCodec
 import java.util.concurrent.Executors
+import kotlin.math.ln
 import kotlin.random.Random
 
 enum class Phase { LOADING, START, PLAY }
@@ -55,6 +58,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
     val shots = HashMap<String, List<Int>>()
 
     @Volatile var visible = false; private set
+    @Volatile private var shift = 0L
     private var savedRev = -1L
     private var lastNotice = 0
     private var ticker: Job? = null
@@ -65,13 +69,13 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
     private suspend fun boot() {
         val l = runCatching { store.load() }.getOrNull()
         if (l == null) { birth(); return }
-        engine = Engine(l.world)
+        own(Engine(l.world))
         if (l?.fromBackup == true) message.value = "Последняя запись не прочиталась. Открыта копия, сделанная чуть раньше."
         savedRev = engine.rev
         if (engine.w.player < 0) { waking.value = 0f; phase.value = Phase.START; wake(); return }
-        val from = engine.w.t; val gap = clock() - from
-        if (gap > 5 * DAY) while (engine.w.t + DAY < clock()) { engine.advance(engine.w.t + DAY); waking.value = (engine.w.t - from).toFloat() / gap }
-        engine.advance(clock()); waking.value = null
+        val from = engine.w.t; val gap = now() - from
+        if (gap > 5 * DAY) while (engine.w.t + DAY < now()) { engine.advance(engine.w.t + DAY); waking.value = (engine.w.t - from).toFloat() / gap }
+        engine.advance(now()); waking.value = null
         lastNotice = engine.w.notices.lastOrNull()?.id ?: 0
         away.value = Game.away(engine)
         phase.value = Phase.PLAY
@@ -79,16 +83,16 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
 
     /** Новый мир появляется сразу, а прожитые им дни досчитываются, пока игрок выбирает марку. */
     private suspend fun birth() {
-        engine = Engine.create(Random.nextLong()); engine.w.created = maxOf(clock(), engine.w.t); engine.rev++; savedRev = -1; lastNotice = 0
+        own(Engine.create(Random.nextLong())); engine.w.created = maxOf(now(), engine.w.t); engine.rev++; savedRev = -1; lastNotice = 0
         waking.value = 0f; phase.value = Phase.START
         scope.launch(sim) { wake() }
     }
 
     private suspend fun wake() {
         val from = engine.w.t; val mine = engine; waking.value = 0f
-        while (mine === engine && mine.w.t + DAY < clock()) { mine.advance(mine.w.t + DAY); waking.value = (mine.w.t - from).toFloat() / (clock() - from); yield() }
+        while (mine === engine && mine.w.t + DAY < now()) { mine.advance(mine.w.t + DAY); waking.value = (mine.w.t - from).toFloat() / (now() - from); yield() }
         if (mine !== engine) return
-        mine.advance(clock()); lastNotice = mine.w.notices.lastOrNull()?.id ?: 0; mine.w.notices.clear()
+        mine.advance(now()); lastNotice = mine.w.notices.lastOrNull()?.id ?: 0; mine.w.notices.clear()
         waking.value = null; changes.value++
     }
 
@@ -102,7 +106,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
     /** Действие игрока: мир доводится до этой секунды, меняется и сохраняется. */
     suspend fun <R> act(f: (Engine) -> R): R {
         ready(); waking.first { it == null }
-        val r = withContext(sim) { engine.advance(clock()); val x = f(engine); engine.rev++; x }
+        val r = withContext(sim) { engine.advance(now()); val x = f(engine); engine.rev++; x }
         changes.value++
         save(700)
         return r
@@ -119,12 +123,12 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
             var n = 0
             while (isActive) {
                 val fresh = if (waking.value != null) null else withContext(sim) {
-                    engine.advance(clock())
+                    engine.advance(now())
                     val l = engine.w.notices.filter { it.id > lastNotice }
                     if (l.isNotEmpty()) lastNotice = l.last().id
                     l.maxByOrNull { it.level }
                 }
-                if (fresh != null && phase.value == Phase.PLAY) banner.value = fresh
+                if (fresh != null && phase.value == Phase.PLAY && skip.value == null) banner.value = fresh
                 pulse.value++
                 if (++n % 60 == 0) save(0)
                 delay(1000 - clock() % 1000)
@@ -137,7 +141,8 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
         ticker?.cancel(); ticker = null
         scope.launch {
             if (phase.value == Phase.LOADING) return@launch
-            if (waking.value == null) withContext(sim) { engine.advance(clock()); Game.seen(engine); engine.rev++ }
+            halt()
+            if (waking.value == null) withContext(sim) { engine.advance(now()); Game.seen(engine); engine.rev++ }
             write()
             PlanJob.ask(app)
         }
@@ -164,6 +169,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
 
     /** «Начать с нуля»: ничего от старого мира не остаётся, настройки звука, темы и уведомлений сохраняются. */
     suspend fun restart() {
+        halt(); skipped.value = null
         phase.value = Phase.LOADING
         saver?.cancel()
         Alarms.wipe(this)
@@ -174,7 +180,8 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
     }
 
     private suspend fun swap(e: Engine) {
-        withContext(sim) { engine = e; waking.value = null; engine.advance(clock()); lastNotice = engine.w.notices.lastOrNull()?.id ?: 0; engine.rev++; savedRev = -1 }
+        halt(); skipped.value = null
+        withContext(sim) { own(e); waking.value = null; engine.advance(now()); lastNotice = engine.w.notices.lastOrNull()?.id ?: 0; engine.rev++; savedRev = -1 }
         cache.evictAll(); shots.clear(); away.value = null; banner.value = null
         phase.value = if (e.w.player < 0) Phase.START else Phase.PLAY
         changes.value++
@@ -193,5 +200,56 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
             c.w.notices.filter { it.id > last }
         }
     }
-    fun now() = clock()
+
+    /** Время мира. Без перемотки совпадает с часами телефона, после неё идёт с той же скоростью, но впереди. */
+    fun now() = clock() + shift
+    /** Часы телефона: для уведомлений и дат сохранений. */
+    fun real() = clock()
+    /** На сколько мир впереди часов телефона. */
+    val ahead get() = shift
+
+    private fun own(e: Engine) { engine = e; shift = e.w.shift }
+
+    // ---------- перемотка вперёд ----------
+    /** Ход перемотки: откуда, куда, где сейчас, сколько продано и из-за чего остановилась. */
+    class Skip(val from: Long, val to: Long, val t: Long, val sold: Long)
+    /** Чем закончилась перемотка: сводка, причина остановки и сколько осталось до выбранной даты. */
+    class Skipped(val from: Long, val t: Long, val away: Game.Away?, val stop: Notice?, val rest: Long)
+    val skip = MutableStateFlow<Skip?>(null)
+    val skipped = MutableStateFlow<Skipped?>(null)
+    private var skipJob: Job? = null
+
+    /** Прожить [ms] вперёд. Мир считается честно, каждый день; после каждого шага он готов к сохранению. */
+    fun forward(ms: Long) {
+        if (skipJob?.isActive == true || ms <= 0) return
+        skipJob = scope.launch {
+            ready(); waking.first { it == null }
+            val from = withContext(sim) { engine.advance(now()); Game.seen(engine); engine.rev++; engine.w.t }
+            val to = from + ms; var at = from; var stop: Notice? = null
+            // Короткая перемотка длится пару секунд, месяц около шести: успеваешь увидеть, как бежит время
+            val steps = (24 * ln(1.0 + ms / 3_600_000.0)).toInt().coerceIn(24, 130)
+            skip.value = Skip(from, to, from, 0)
+            try {
+                while (isActive && at < to && stop == null) {
+                    val t0 = System.nanoTime()
+                    val sold = withContext(sim) {
+                        stop = Game.forward(engine, minOf(to, at + ms / steps + 1))
+                        at = engine.w.t; engine.w.shift = at - clock(); shift = engine.w.shift; engine.rev++
+                        Game.soldSince(engine)
+                    }
+                    skip.value = Skip(from, to, at, sold)
+                    delay((45 - (System.nanoTime() - t0) / 1_000_000).coerceAtLeast(1))
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    val a = withContext(sim) { lastNotice = engine.w.notices.lastOrNull()?.id ?: lastNotice; Game.away(engine) }
+                    if (at > from) skipped.value = Skipped(from, at, a, stop, to - at)
+                    skip.value = null; changes.value++
+                    write()
+                }
+            }
+        }
+    }
+    /** Остановить перемотку там, где она сейчас. */
+    suspend fun halt() { skipJob?.cancelAndJoin() }
 }

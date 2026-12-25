@@ -78,7 +78,7 @@ class Engine(val w: World) {
 
     // ---------- время ----------
     /** Довести мир до момента [to]. Возвращает true, если что-то произошло. */
-    fun advance(to: Long): Boolean {
+    fun advance(to: Long, halt: () -> Boolean = { false }): Boolean {
         if (to <= w.t) return false
         var any = false
         while (true) {
@@ -100,6 +100,7 @@ class Engine(val w: World) {
                 w.t = day
                 dayTick(day)
             }
+            if (halt()) { rev++; return true }
         }
         w.t = to
         if (any) rev++
