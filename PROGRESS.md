@@ -25,4 +25,4 @@
 Собирать с `LC_ALL=C.UTF-8`: у тестов русские имена. Снимки экранов: файл `app/build/shots.txt` со строками `dir=…`, `dark=0/1`, `scroll=n`, `only=…`, потом `ScreensTest`.
 
 ## Следующая версия
-Увеличить `versionCode` и `versionName` в `app/build.gradle.kts`, собрать тем же ключом, выложить в Releases. Если меняется формат сохранения: шаг переноса в `SaveCodec.steps`, новый образец рядом с `save-v1.bin`, старый не удалять.
+Увеличить `versionCode` и `versionName` в `app/build.gradle.kts`, собрать тем же ключом, положить в `release/SmartphoneSimulator.apk` и отправить: ссылка из README всегда отдаёт свежую версию. Если меняется формат сохранения: шаг переноса в `SaveCodec.steps`, новый образец рядом с `save-v1.bin`, старый не удалять.

@@ -3,7 +3,7 @@
 Офлайн-игра для Android: руководишь реальным брендом или своим, выпускаешь телефоны, обновления и следишь за каждым проданным устройством. Kotlin, Jetpack Compose, только 2D.
 
 ## Установить на телефон
-1. Открой на телефоне страницу [Releases](https://github.com/jurkviktorde-spec/otest1/releases) и нажми на `SmartphoneSimulator.apk`.
+1. Открой на телефоне ссылку: [SmartphoneSimulator.apk](https://github.com/jurkviktorde-spec/otest1/raw/claude/project-thread-7555ec/release/SmartphoneSimulator.apk). Файл сразу начнёт скачиваться.
 2. Открой скачанный файл. Android один раз спросит, можно ли ставить приложения из браузера: разреши.
 3. Нажми «Установить». Нужен Android 10 или новее, около 30 МБ места. Интернет игре не нужен.
 
