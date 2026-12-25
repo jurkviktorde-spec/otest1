@@ -10,7 +10,7 @@ class SaveV1Test {
     @Test fun `сохранение версии 1 открывается и мир живёт дальше`() {
         val b = javaClass.getResourceAsStream("/save-v1.bin")!!.readBytes(); val w = SaveCodec.decode(b); val e = Engine(w)
         assertTrue(w.player >= 0); assertEquals("Galaxy Первый", w.models.last { it.byPlayer }.name)
-        assertTrue(w.rollouts.isNotEmpty())
+        assertTrue(w.rollouts.isNotEmpty()); assertEquals("до 1.1 перемотки не было", 0L, w.shift)
         e.advance(w.t + 10 * DAY); T.check(e)
         assertTrue(e.active(w.models.last { it.byPlayer }.id) > 0)
     }

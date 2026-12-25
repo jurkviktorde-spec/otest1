@@ -233,7 +233,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
                 while (isActive && at < to && stop == null) {
                     val t0 = System.nanoTime()
                     val sold = withContext(sim) {
-                        stop = Game.forward(engine, minOf(to, at + ms / steps + 1))
+                        stop = Game.forward(engine, minOf(to, at + ms / steps + 1), to)
                         at = engine.w.t; engine.w.shift = at - clock(); shift = engine.w.shift; engine.rev++
                         Game.soldSince(engine)
                     }
@@ -242,7 +242,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
                 }
             } finally {
                 withContext(NonCancellable) {
-                    val a = withContext(sim) { lastNotice = engine.w.notices.lastOrNull()?.id ?: lastNotice; Game.away(engine) }
+                    val a = withContext(sim) { if (at < to) engine.fillReviews(from, to); lastNotice = engine.w.notices.lastOrNull()?.id ?: lastNotice; Game.away(engine) }
                     if (at > from) skipped.value = Skipped(from, at, a, stop, to - at)
                     skip.value = null; changes.value++
                     write()

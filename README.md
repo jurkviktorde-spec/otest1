@@ -18,7 +18,7 @@
 | `brands.txt`, `models.txt`, `lines.txt` | бренды, реальные модели, линейки |
 | `chips.txt`, `futurechips.txt`, `components.txt` | чипы и детали с ценой |
 | `faults.txt`, `modules.txt`, `osversions.txt`, `shells.txt` | поломки, модули системы, версии ОС |
-| `reviews.txt`, `news.txt`, `events.txt` | тексты отзывов, новостей, событий |
+| `reviews.txt`, `press.txt`, `news.txt`, `events.txt` | тексты отзывов, слова изданий, новости, события |
 | `countries.txt`, `cities.txt`, `map.txt`, `history.txt` | страны, города, карта, прошлые продажи |
 
 После правки запусти тесты: они найдут битые строки.

@@ -437,12 +437,16 @@ class SimTests {
         val a = T.samsung(9); val b = Engine(SaveCodec.unraw(SaveCodec.raw(a.w))); val to = a.w.t + 30 * DAY
         a.advance(to)
         // Перемотка идёт короткими шагами и останавливается на важном, потом продолжается
-        var stops = 0; while (b.w.t < to) { val n = Game.forward(b, minOf(to, b.w.t + 5 * HOUR + 7)); if (n != null) { stops++; assertTrue(Game.important(b, n)); assertEquals("остановка ровно на событии", n.t, b.w.t) } }
+        var stops = 0; while (b.w.t < to) { val n = Game.forward(b, minOf(to, b.w.t + 5 * HOUR + 7), to); if (n != null) { stops++; assertTrue(Game.important(b, n)); assertEquals("остановка ровно на событии", n.t, b.w.t) } }
         assertEquals(T.hash(a.w), T.hash(b.w)); T.check(b)
     }
     @Test fun `перемотка останавливается, когда телефон готов`() {
         val e = T.samsung(); val j = Studio.start(e, e.w.player, T.draft(e, "Стоп", 0, 399.0)); val n = Game.forward(e, e.w.t + 7 * DAY)
         assertEquals("ready", n!!.kind); assertEquals(j.end, e.w.t); assertEquals(1, e.w.ready.size)
+        // Остановились на полпути месяца: в ленте есть свежие отзывы, по порядку и без повторов
+        val from = e.w.t; val goal = from + 30 * DAY; while (e.w.t < from + 6 * DAY) Game.forward(e, e.w.t + 6 * HOUR, goal)
+        assertTrue(e.w.reviews.none { it.t > e.w.t - 5 * HOUR }); e.fillReviews(from, goal)
+        assertTrue(e.w.reviews.count { it.t > e.w.t - 5 * HOUR } > 20); assertEquals(e.w.reviews.map { it.t }.sorted(), e.w.reviews.map { it.t }); assertEquals(e.w.reviews.size, e.w.reviews.map { it.id }.toSet().size); T.check(e)
     }
 
     @Test fun `издания пишут своими словами и не повторяются`() {
@@ -457,5 +461,14 @@ class SimTests {
             assertTrue("$q", q.none { '{' in it || it.isBlank() }); println(m.pressBy.joinToString("\n") { "${it.score} ${it.outlet}: ${it.quote}" })
         }
         assertTrue("новый телефон, новые слова: ${used.size}", used.size >= 16)
+    }
+
+    @Test fun `шаг перемотки не дороже самой жизни мира`() {
+        val e = T.samsung(9); val b = Engine(SaveCodec.unraw(SaveCodec.raw(e.w))); e.advance(e.w.t + 2 * DAY); b.advance(b.w.t + 2 * DAY); Game.seen(b)
+        var t = System.nanoTime(); e.advance(e.w.t + 30 * DAY); val life = (System.nanoTime() - t) / 1e6
+        var fw = 0.0; var sold = 0.0; val to = b.w.t + 30 * DAY
+        while (b.w.t < to) { t = System.nanoTime(); Game.forward(b, minOf(to, b.w.t + 30 * DAY / 130), to); fw += (System.nanoTime() - t) / 1e6; t = System.nanoTime(); Game.soldSince(b); sold += (System.nanoTime() - t) / 1e6 }
+        println("жизнь $life мс, перемотка $fw мс, счётчик $sold мс")
+        assertTrue("счётчик $sold при жизни $life", sold < life + 200); assertTrue("перемотка $fw при жизни $life", fw < life * 2.5 + 300)
     }
 }

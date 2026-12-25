@@ -114,6 +114,17 @@ class ScreensTest : ScreensBase() {
         }
         runBlocking { core.flush() }
     }
+    /** Конструктор: после выбора у прогнозов видна разница, отмена показывает её с обратным знаком. */
+    @Test fun choiceShowsChange() {
+        cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }; cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }
+        val g = world().last { it.name == "make" }; val nav = Nav(); rule.mainClock.autoAdvance = false; rule.setContent { Root(nav) }; settle(10); rule.runOnUiThread { nav.reset(g.name, g.a, g.b, g.s) }; settle()
+        fun tap(t: String) { (rule.onAllNodes(androidx.compose.ui.test.hasContentDescription(t) and hasClickAction()).takeIf { it.fetchSemanticsNodes().isNotEmpty() } ?: rule.onAllNodes(androidx.compose.ui.test.hasText(t) and hasClickAction()))[0].performSemanticsAction(SemanticsActions.OnClick); settle(4) }
+        fun signs() = rule.onAllNodes(androidx.compose.ui.test.hasText("+$", substring = true) or androidx.compose.ui.test.hasText("−$", substring = true)).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].joinToString() }
+        check(signs().isEmpty()) { "до выбора разницы нет: ${signs()}" }
+        tap("Чип"); tap("24 ГБ"); shot("choice1"); val up = signs(); check(up.size == 2 && up.any { it.startsWith("+") } && up.any { it.startsWith("−") }) { "$up" }
+        android.os.SystemClock.sleep(1000); tap("Вернуть как было"); val down = signs(); check(down.toSet() == up.map { if (it.startsWith("+")) it.replace("+", "−") else it.replace("−", "+") }.toSet()) { "$up $down" }
+        android.os.SystemClock.sleep(1000); tap("Батарея"); tap("150 Вт"); shot("choice2")
+    }
     /** Перемотка от кнопки до сводки: выбор срока, бегущее время, итог. */
     @Test fun skipTime() {
         cfg["q"]?.let { RuntimeEnvironment.setQualifiers(it) }; cfg["font"]?.let { RuntimeEnvironment.setFontScale(it.toFloat()) }

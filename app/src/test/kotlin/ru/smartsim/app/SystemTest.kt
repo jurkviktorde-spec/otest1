@@ -112,6 +112,14 @@ class SystemTest {
         runBlocking { d.restart() }; assertEquals(0L, d.ahead); assertEquals(now, d.now())
     }
 
+    /** Карта открывается на весь мир: крайние большие города видны в окне любой формы, а подсвечена только страна с бедой. */
+    @Test fun mapStartsWithWholeWorldAndShowsTrouble() {
+        for ((w, h) in listOf(822f to 1200f, 1000f to 822f, 822f to 460f)) { val c = ru.smartsim.app.ui.Camera().apply { this.w = w; this.h = h }
+            for ((la, lo) in listOf(34.0 to -118.2, 35.7 to 139.7, -33.9 to 151.2, -34.6 to -58.4, 60.2 to 24.9)) { val o = c.at(la, lo); assertTrue("$w×$h $la,$lo $o", o.x in 0f..w && o.y in 0f..h) } }
+        val de = Catalog.countryIdx.getValue("DE"); val l = Catalog.countries.flatMap { c -> c.cities.map { ru.smartsim.app.ui.Glow(it.lat, it.lon, 1e6, .1f, if (c.i == de) .3f else 0f, c.i) } }
+        assertEquals(setOf(de), ru.smartsim.app.ui.troubleOf(l).keys); assertTrue(ru.smartsim.app.ui.troubleOf(l.filter { it.country != de }).isEmpty())
+    }
+
     @Test fun soundsAreCleanAndNotSilent() {
         for (s in Sfx.entries) { val d = Sound.sfx(s); val top = d.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$s $top", top in 1500..31900); assertTrue("$s обрывается", kotlin.math.abs(d.last().toInt()) < 400) }
         val m = Sound.music(); assertEquals(48, m.size / Sound.RATE); val top = m.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$top", top in 4000..29900)

@@ -107,7 +107,7 @@ private fun Constructor(b: MakeBase, d: Draft, back: () -> Unit, set: (Draft) ->
     val ev = remember(s, b) { Evaluator.eval(s, 1 + (b.dram - 1) * Engine.BOM_MEM, 1 + (b.nand - 1) * Engine.BOM_MEM, issues = true) }
     // С чем сравнивать прогнозы: расчёт до последнего выбора. Движение ползунка считается одним выбором.
     var was by remember { mutableStateOf<Eval?>(null) }; var touched by remember { mutableLongStateOf(0L) }
-    fun mark() { val t = android.os.SystemClock.uptimeMillis(); if (t - touched > 900) was = ev; touched = t }
+    fun mark() { val t = android.os.SystemClock.uptimeMillis(); if (was == null || t - touched > 500) was = ev; touched = t }
     fun put(x: PhoneSpec) { mark(); undo += s; if (undo.size > 40) undo.removeAt(0); set(d.copy(spec = x)) }
     val bad = ev.issues.firstOrNull(); val pic = Pic(s, b.brand.name, 0, b.brand.look.wall, b.brand.color)
     val land = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }

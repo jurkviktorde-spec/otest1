@@ -78,14 +78,14 @@ class Engine(val w: World) {
 
     // ---------- время ----------
     /** Довести мир до момента [to]. Возвращает true, если что-то произошло. */
-    fun advance(to: Long, halt: () -> Boolean = { false }): Boolean {
+    fun advance(to: Long, goal: Long = to, halt: () -> Boolean = { false }): Boolean {
         if (to <= w.t) return false
         var any = false
         while (true) {
             // Следующие сутки считаются от плана, а не от часов: событие ровно в полночь не должно их съесть
             val day = (w.planDay + 1L) * DAY
             val ev = w.queue.firstOrNull()
-            val tick = nextReview(to)
+            val tick = nextReview(goal)
             val next = minOf(day, ev?.t ?: Long.MAX_VALUE, tick)
             if (next > to) break
             any = true
@@ -107,12 +107,19 @@ class Engine(val w: World) {
         return any
     }
 
+    private val every = Bal.d("reviewEverySec").toLong() * SEC
     private fun nextReview(to: Long): Long {
-        val every = Bal.d("reviewEverySec").toLong() * SEC
         // Отзывы пишутся блоками по часу: блок не зависит от прошлого, поэтому пропущенные часы можно не считать
-        val oldest = Press.block(to - Bal.d("reviewsKeep").toLong() * every) - every
-        val a = max(w.t, oldest)
+        val a = max(w.t, oldest(to))
         return (a / every + 1) * every
+    }
+    private fun oldest(to: Long) = Press.block(to - Bal.d("reviewsKeep").toLong() * every) - every
+
+    /** Мир шёл к [goal], но остановился раньше: дописать отзывы последних часов, которые до цели не дожили бы. */
+    fun fillReviews(from: Long, goal: Long) {
+        var t = (max(from, oldest(w.t)) / every + 1) * every; val end = min(w.t, oldest(goal)); if (t > end) return
+        while (t <= end) { Press.tick(this, t); t += every }
+        w.reviews.sortBy { it.t }; rev++
     }
 
     fun schedule(t: Long, kind: String, a: Int = 0, b: Int = 0, s: String = "") {

@@ -101,10 +101,11 @@ object Game {
     /** Из-за чего перемотка останавливается сама: массовая беда, решение за игроком, телефон готов к показу. */
     fun important(e: Engine, n: Notice) = n.level >= 3 || n.kind == "ready" || n.kind == "event" && e.w.events.any { it.id == n.arg && it.chosen < 0 && it.options.size > 1 }
 
-    /** Прожить время до [to] тем же расчётом, что и обычно. На важном мир останавливается и возвращает весть о нём. */
-    fun forward(e: Engine, to: Long): Notice? {
+    /** Прожить время до [to] тем же расчётом, что и обычно. На важном мир останавливается и возвращает весть о нём.
+     *  [goal] это дата, до которой мотают: отзывы, которые до неё не доживут, не пишутся. Остановились раньше: нужен [Engine.fillReviews]. */
+    fun forward(e: Engine, to: Long, goal: Long = to): Notice? {
         var last = e.w.notices.lastOrNull()?.id ?: 0; var stop: Notice? = null
-        e.advance(to) {
+        e.advance(to, goal) {
             for (n in e.w.notices.asReversed()) { if (n.id <= last) break; if (stop == null && important(e, n)) stop = n }
             last = e.w.notices.lastOrNull()?.id ?: last
             stop != null
