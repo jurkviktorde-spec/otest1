@@ -72,6 +72,18 @@ class SystemTest {
         runBlocking { Alarms.plan(again) }; assertEquals("", again.prefs.plan)
     }
 
+    /** Новый мир: выбор марки открыт сразу, прожитые дни досчитываются рядом, начало игры их дожидается. */
+    @Test fun newWorldOpensAtOnce() {
+        val now = System.currentTimeMillis(); val c = Core(ctx) { now }; core = c
+        until("выбор марки") { c.phase.value == Phase.START }
+        assertTrue("марки видны сразу", runBlocking { c.read { it.w.brands.size } } > 10)
+        c.begin { Game.takeBrand(it, 1) }; until("игра") { c.phase.value == Phase.PLAY }
+        assertNull(c.waking.value); runBlocking { c.read { assertEquals(now, it.w.t); assertEquals(1, it.w.player) }; c.flush() }
+        // Месяц спустя мир догоняет время и открывается сразу в игре
+        val later = Core(ctx) { now + 31L * DAY }; until("игра") { later.phase.value == Phase.PLAY }
+        runBlocking { later.read { assertEquals(now + 31L * DAY, it.w.t); assertEquals(1, it.w.player) } }; assertNotNull(later.away.value)
+    }
+
     @Test fun soundsAreCleanAndNotSilent() {
         for (s in Sfx.entries) { val d = Sound.sfx(s); val top = d.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$s $top", top in 1500..31900); assertTrue("$s обрывается", kotlin.math.abs(d.last().toInt()) < 400) }
         val m = Sound.music(); assertEquals(48, m.size / Sound.RATE); val top = m.maxOf { kotlin.math.abs(it.toInt()) }; assertTrue("$top", top in 4000..29900)

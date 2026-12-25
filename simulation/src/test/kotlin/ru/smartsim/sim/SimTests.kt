@@ -408,4 +408,10 @@ class SimTests {
         for (x in e.w.news) assertFalse(x.title, "{" in x.title + x.text || "  " in x.title)
         T.check(e)
     }
+
+    /** На Android 10–13 база часовых поясов старая: новое имя Europe/Kyiv роняло игру при запуске. */
+    @Test fun `часовые пояса известны и старым телефонам`() {
+        val fresh = setOf("Europe/Kyiv", "America/Nuuk", "Asia/Qostanay", "America/Ciudad_Juarez", "Pacific/Kanton", "America/Coyhaique")
+        for (c in Catalog.countries) assertTrue("${c.name}: ${c.zone}", c.zone.id !in fresh)
+    }
 }

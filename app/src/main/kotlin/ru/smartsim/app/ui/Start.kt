@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,8 +64,10 @@ fun Start() {
 @Composable
 fun BrandPick(first: Boolean, onNew: () -> Unit = {}) {
     val l = live(Unit, 30) { brandLines(it) }; val sc = rememberCoroutineScope(); val nav = nav; val sh = sheets
-    fun take(b: BrandLine) { sc.launch { core.act { Game.takeBrand(it, b.id) }; core.sound.play(Sfx.WIN); core.play(); nav.home() } }
+    val wake by core.waking.collectAsState()
+    fun take(b: BrandLine) { if (first) core.begin { Game.takeBrand(it, b.id) } else sc.launch { core.act { Game.takeBrand(it, b.id) }; core.sound.play(Sfx.WIN); core.play(); nav.home() } }
     Page(if (first) "Чей ты директор?" else "Сменить марку", if (first) "Выбери марку или создай свою" else "Прежней будет управлять ИИ, прогресс не пропадёт", back = !first, main = { MainButton("Создать свою марку", ico = "plus") { if (first) onNew() else nav.go("newbrand") } }) {
+        wake?.let { x -> if (first) item { Column(pad.padding(bottom = 10.dp)) { Txt("Мир догоняет сегодняшний день: ${(x * 100).toInt()}%. Выбирать можно уже сейчас.", Ty.small, pal.dim); Spacer(Modifier.height(8.dp)); Bar(x, h = 4.dp) } } }
         if (l == null) item { Wait() } else items(l, { it.id }) { b ->
             Row(Modifier.fillMaxWidth().tap(null, scale = .985f) {
                 if (first) take(b) else if (b.mine) nav.home() else sh.show {
@@ -93,11 +96,11 @@ private val palette = listOf(0x2B5BD7L, 0x0F8A5FL, 0xE2562BL, 0x7A3FE0L, 0xD6336
 @Composable
 fun NewBrandBody(onBack: () -> Unit) {
     var name by remember { mutableStateOf("") }; var color by remember { mutableStateOf(palette[0]) }; var country by remember { mutableStateOf("DE") }
-    val sc = rememberCoroutineScope(); val nav = nav; val sh = sheets
+    val nav = nav; val sh = sheets
     val shown = name.trim().ifEmpty { "Моя марка" }; val c = Catalog.countries.first { it.code == country }
     Look(rgb(color)) {
         Box(Modifier.background(pal.bg)) {
-            Page("Своя марка", back = false, actions = { IcoBtn("close", "Закрыть") { onBack() } }, main = { MainButton("Открыть компанию", sound = null) { sc.launch { core.act { Game.createBrand(it, shown, color, country) }; core.sound.play(Sfx.WIN); core.play(); nav.home() } } }) {
+            Page("Своя марка", back = false, actions = { IcoBtn("close", "Закрыть") { onBack() } }, main = { MainButton("Открыть компанию", sound = null) { core.begin { Game.createBrand(it, shown, color, country) }; nav.home() } }) {
                 item {
                     Box(Modifier.fillMaxWidth().height(330.dp).background(pal.stage), Alignment.Center) { Turntable(Pic(PhoneSpec(cam = "pill3", colors = listOf(color), uwMp = 12, teleMp = 50, teleX = 3f), shown, 0, 3, color), Modifier.fillMaxWidth().height(330.dp)) }
                     Column(pad.padding(top = 22.dp)) {

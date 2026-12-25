@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import ru.smartsim.data.SaveStore
+import ru.smartsim.sim.DAY
 import ru.smartsim.sim.Engine
 import ru.smartsim.sim.Game
 import ru.smartsim.sim.Notice
@@ -42,6 +44,8 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
     val pulse = MutableStateFlow(0L)
     /** Растёт сразу после действия игрока. */
     val changes = MutableStateFlow(0L)
+    /** Доля прожитых дней, пока мир догоняет настоящее время. */
+    val waking = MutableStateFlow<Float?>(null)
     val away = MutableStateFlow<Game.Away?>(null)
     /** Важные вести, пока игра открыта: показываются полоской сверху. */
     val banner = MutableStateFlow<Notice?>(null)
@@ -58,24 +62,46 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
 
     init { scope.launch(sim) { boot() } }
 
-    private fun boot() {
+    private suspend fun boot() {
         val l = runCatching { store.load() }.getOrNull()
-        engine = if (l != null) Engine(l.world) else Game.newWorld(Random.nextLong(), clock())
+        if (l == null) { birth(); return }
+        engine = Engine(l.world)
         if (l?.fromBackup == true) message.value = "Последняя запись не прочиталась. Открыта копия, сделанная чуть раньше."
-        engine.advance(clock())
+        savedRev = engine.rev
+        if (engine.w.player < 0) { waking.value = 0f; phase.value = Phase.START; wake(); return }
+        val from = engine.w.t; val gap = clock() - from
+        if (gap > 5 * DAY) while (engine.w.t + DAY < clock()) { engine.advance(engine.w.t + DAY); waking.value = (engine.w.t - from).toFloat() / gap }
+        engine.advance(clock()); waking.value = null
         lastNotice = engine.w.notices.lastOrNull()?.id ?: 0
-        savedRev = if (l == null) -1 else engine.rev
         away.value = Game.away(engine)
-        phase.value = if (engine.w.player < 0) Phase.START else Phase.PLAY
+        phase.value = Phase.PLAY
     }
 
-    private suspend fun ready() { if (phase.value == Phase.LOADING) phase.first { it != Phase.LOADING } }
+    /** Новый мир появляется сразу, а прожитые им дни досчитываются, пока игрок выбирает марку. */
+    private suspend fun birth() {
+        engine = Engine.create(Random.nextLong()); engine.w.created = maxOf(clock(), engine.w.t); engine.rev++; savedRev = -1; lastNotice = 0
+        waking.value = 0f; phase.value = Phase.START
+        scope.launch(sim) { wake() }
+    }
+
+    private suspend fun wake() {
+        val from = engine.w.t; val mine = engine; waking.value = 0f
+        while (mine === engine && mine.w.t + DAY < clock()) { mine.advance(mine.w.t + DAY); waking.value = (mine.w.t - from).toFloat() / (clock() - from); yield() }
+        if (mine !== engine) return
+        mine.advance(clock()); lastNotice = mine.w.notices.lastOrNull()?.id ?: 0; mine.w.notices.clear()
+        waking.value = null; changes.value++
+    }
+
+    /** Игрок выбрал марку. Если мир ещё догоняет сегодняшний день, показывается, сколько осталось. */
+    fun begin(f: (Engine) -> Unit) { scope.launch { if (waking.value != null) phase.value = Phase.LOADING; act(f); sound.play(Sfx.WIN); play() } }
+
+    private suspend fun ready() { if (phase.value == Phase.LOADING && waking.value == null) phase.first { it != Phase.LOADING } }
 
     suspend fun <R> read(f: (Engine) -> R): R { ready(); return withContext(sim) { f(engine) } }
 
     /** Действие игрока: мир доводится до этой секунды, меняется и сохраняется. */
     suspend fun <R> act(f: (Engine) -> R): R {
-        ready()
+        ready(); waking.first { it == null }
         val r = withContext(sim) { engine.advance(clock()); val x = f(engine); engine.rev++; x }
         changes.value++
         save(700)
@@ -92,7 +118,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
             ready()
             var n = 0
             while (isActive) {
-                val fresh = withContext(sim) {
+                val fresh = if (waking.value != null) null else withContext(sim) {
                     engine.advance(clock())
                     val l = engine.w.notices.filter { it.id > lastNotice }
                     if (l.isNotEmpty()) lastNotice = l.last().id
@@ -111,7 +137,7 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
         ticker?.cancel(); ticker = null
         scope.launch {
             if (phase.value == Phase.LOADING) return@launch
-            withContext(sim) { engine.advance(clock()); Game.seen(engine); engine.rev++ }
+            if (waking.value == null) withContext(sim) { engine.advance(clock()); Game.seen(engine); engine.rev++ }
             write()
             Alarms.plan(this@Core)
         }
@@ -142,12 +168,13 @@ class Core(val app: Context, private val clock: () -> Long = System::currentTime
         saver?.cancel()
         Alarms.wipe(this)
         disk.withLock { withContext(Dispatchers.IO) { store.wipe(); app.filesDir.listFiles()?.filter { it.name.startsWith("logo") }?.forEach { it.delete() }; app.cacheDir.listFiles()?.forEach { it.deleteRecursively() } } }
-        swap(withContext(sim) { Game.newWorld(Random.nextLong(), clock()) })
+        withContext(sim) { birth() }
+        cache.evictAll(); shots.clear(); away.value = null; banner.value = null; changes.value++
         flush()
     }
 
     private suspend fun swap(e: Engine) {
-        withContext(sim) { engine = e; engine.advance(clock()); lastNotice = engine.w.notices.lastOrNull()?.id ?: 0; engine.rev++; savedRev = -1 }
+        withContext(sim) { engine = e; waking.value = null; engine.advance(clock()); lastNotice = engine.w.notices.lastOrNull()?.id ?: 0; engine.rev++; savedRev = -1 }
         cache.evictAll(); shots.clear(); away.value = null; banner.value = null
         phase.value = if (e.w.player < 0) Phase.START else Phase.PLAY
         changes.value++

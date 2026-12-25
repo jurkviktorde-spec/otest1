@@ -26,7 +26,7 @@ SA|Саудовская Аравия|Ближний Восток|24|45|Asia/Riya
 AE|ОАЭ|Ближний Восток|24|54.3|Asia/Dubai|11|13|3.4|50|5|29|ramadan|ap33 sa26 xi10 ho12 te4 in3 op2 hu2.6 no1.5 on1 go1
 ZA|ЮАР|Африка|-30|24|Africa/Johannesburg|64|52|11|6.3|15|18||sa42 ap14 xi10 hu5 ho8 te6 it4 op4 vi4 hm2 mo.8
 PL|Польша|Европа|52|19|Europe/Warsaw|37|32|8.4|27|23|9|eu|sa32 xi25 ap16 mo11 ho5 re3 op1.6 go1 te1 hu.6 in.6 vi.7
-UA|Украина|Европа|49|32|Europe/Kyiv|38|29|4.6|5.5|20|9||xi30 sa26 ap18 mo9 te3.5 re4 in2 op1.6 go1 no.5 ul.15 bl.2 ok.15 do.1
+UA|Украина|Европа|49|32|Europe/Kiev|38|29|4.6|5.5|20|9||xi30 sa26 ap18 mo9 te3.5 re4 in2 op1.6 go1 no.5 ul.15 bl.2 ok.15 do.1
 KZ|Казахстан|Азия|48|67|Asia/Almaty|20.6|18|3.9|14|12|6||sa29 xi23 ap23 te4 re4 ho5 op3 in3 vi3 hu1
 AR|Аргентина|Латинская Америка|-36|-65|America/Argentina/Buenos_Aires|46|40|9|14|40|15||sa42 mo36 xi9 ap4 tc3 zt1.5
 CO|Колумбия|Латинская Америка|4|-73|America/Bogota|53|42|10|8|19|24||xi21 sa22 mo17 ho10 op8 ap8 te4 in3 vi3 re1.6 zt1.4 hu.6

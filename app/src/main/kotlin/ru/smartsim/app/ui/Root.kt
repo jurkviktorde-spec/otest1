@@ -183,7 +183,7 @@ private fun Splash() = Column(Modifier.fillMaxSize(), Arrangement.Center, Alignm
     val k by rememberInfiniteTransition(label = "splash").animateFloat(0f, 1f, infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Restart), label = "k")
     val a = pal.accent; val r = pal.raise
     Canvas(Modifier.size(96.dp)) { for (y in 0..4) for (x in 0..4) { val d = (x + y) / 8f; val v = (1 - kotlin.math.abs(((k * 1.6f - .3f) - d) * 3f)).coerceIn(0f, 1f); drawCircle(mix(r, a, v), size.width * (.045f + .03f * v), Offset(size.width * (.1f + .2f * x), size.height * (.1f + .2f * y))) } }
-    Spacer(Modifier.height(26.dp)); Txt("Мир просыпается", Ty.title); Txt("Считаем, что случилось с телефонами", Ty.small, pal.dim, Modifier.padding(top = 4.dp))
+    Spacer(Modifier.height(26.dp)); val w by core.waking.collectAsState(); Txt("Мир просыпается" + (w?.let { ", ${(it * 100).toInt()}%" } ?: ""), Ty.title); Txt("Считаем, что случилось с телефонами", Ty.small, pal.dim, Modifier.padding(top = 4.dp))
 }
 
 @Composable
